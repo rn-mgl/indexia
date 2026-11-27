@@ -80,21 +80,6 @@ const Login = () => {
 
               <LoginForm />
 
-              <div className="w-full flex flex-row gap-2 items-center justify-center text-text/50 text-xs font-body font-light">
-                <div className="w-full border border-text/10 h-0" />
-                <p>or</p>
-                <div className="w-full border border-text/10 h-0" />
-              </div>
-
-              <div className="flex flex-row items-center justify-between gap-2">
-                <button className="w-full border-text/10 bg-surface p-2 rounded-lg text-text text-xs font-body border">
-                  GitHub
-                </button>
-                <button className="w-full border-text/10 bg-surface p-2 rounded-lg text-text text-xs font-body border">
-                  Google
-                </button>
-              </div>
-
               <div className="font-body text-text/50 text-xs font-light w-full text-center">
                 New here?{" "}
                 <Link href="/auth/register" className="text-primary font-bold">
