@@ -15,6 +15,7 @@ export default function SortingAnimation(props: SortingAnimationProps) {
   const initialValues = props.initialValues ?? START_VALUES;
   const stepMs = props.stepMs ?? STEP_MS;
   const pauseMs = props.pauseMs ?? PAUSE_MS;
+  const paused = props.paused ?? false;
 
   const sortAlgorithm = sortingAlgorithms[algorithmId];
 
@@ -33,6 +34,8 @@ export default function SortingAnimation(props: SortingAnimationProps) {
 
   // Auto-play: next frame every stepMs; at the end, wait, reshuffle, start again.
   useEffect(() => {
+    if (paused) return;
+
     const isFinished = frameIndex >= frames.length - 1;
     const timeoutId = setTimeout(
       () =>
@@ -48,7 +51,7 @@ export default function SortingAnimation(props: SortingAnimationProps) {
     );
 
     return () => clearTimeout(timeoutId);
-  }, [frameIndex, frames.length, pauseMs, stepMs]);
+  }, [frameIndex, frames.length, pauseMs, stepMs, paused]);
 
   if (!currentFrame) return null;
 
@@ -68,7 +71,7 @@ export default function SortingAnimation(props: SortingAnimationProps) {
     return (
       <div
         key={value} // key = the value, so React MOVES the bar and the transition slides it
-        className="absolute bottom-0 left-0 box-border px-px transition-transform ease-in-out"
+        className="absolute bottom-0 left-0 box-border px-px transition-transform ease-in-out w-full h-full"
         style={{
           width: `${100 / valueCount}%`,
           height: `${(value / valueCount) * 100}%`,

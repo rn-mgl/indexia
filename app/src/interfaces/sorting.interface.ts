@@ -25,4 +25,5 @@ export interface SortingAnimationProps {
   initialValues?: readonly number[];
   stepMs?: number;
   pauseMs?: number;
+  paused?: boolean;
 }
