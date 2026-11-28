@@ -15,6 +15,7 @@ export async function POST(req: NextRequest) {
         headers: {
           "content-type": "application/json",
           origin: env.ORIGIN,
+          cookie: req.headers.get("cookie") ?? "",
         },
         credentials: "include",
         onSuccess: ({ response }) => {
