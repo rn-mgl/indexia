@@ -1,4 +1,4 @@
-const ENV_KEYS = ["BETTER_AUTH_URL", "ORIGIN"] as const;
+const ENV_KEYS = ["SERVER_URL", "ORIGIN"] as const;
 
 type KEYS = (typeof ENV_KEYS)[number];
 
