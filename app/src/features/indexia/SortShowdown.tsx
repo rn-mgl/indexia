@@ -3,6 +3,7 @@
 import SortingAnimation from "@/components/sorting/SortingAnimation";
 import type { SortingAlgorithmId } from "@/src/interfaces/sorting.interface";
 import React from "react";
+import { useRound } from "../../contexts/RoundProvider";
 
 const sortingAlgorithmOptions: {
   id: SortingAlgorithmId;
@@ -20,6 +21,10 @@ const SortShowdown = () => {
     React.useState<SortingAlgorithmId | null>(null);
 
   const [betLocked, setBetLocked] = React.useState(false);
+
+  const { game_type } = useRound();
+
+  console.log(game_type);
 
   const handleSelect = (algorithmId: SortingAlgorithmId) => {
     if (betLocked) return;
@@ -81,6 +86,27 @@ const SortShowdown = () => {
       </div>
     );
   });
+
+  React.useEffect(() => {
+    const getRound = async () => {
+      try {
+        const response = await fetch(`/api/round`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        });
+
+        const resolve = await response.json();
+
+        console.log(resolve);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    getRound();
+  }, []);
 
   return (
     <div className="flex flex-col items-start justify-between gap-8 p-4 w-full h-auto">

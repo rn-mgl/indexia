@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Sora, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { RoundProvider } from "./src/contexts/RoundProvider";
 
 const headerFont = Sora({
   variable: "--font-header",
@@ -34,9 +35,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`flex flex-col ${headerFont.variable} ${bodyFont.variable} ${monoFont.variable}`}
     >
-      <body className="flex flex-col items-center justify-start bg-background min-h-full h-screen w-full overflow-y-auto scroll-smooth relative">
-        {children}
-      </body>
+      <RoundProvider>
+        <body className="flex flex-col items-center justify-start bg-background min-h-full h-screen w-full overflow-y-auto scroll-smooth relative">
+          {children}
+        </body>
+      </RoundProvider>
     </html>
   );
 }
