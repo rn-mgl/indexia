@@ -19,7 +19,7 @@ export const useRound = () => {
   const context = React.useContext(RoundContext);
 
   if (!context) {
-    throw new Error("useRound must be used within RoundProvider");
+    throw new Error(`Unable to use context.`);
   }
 
   return context;
