@@ -1,7 +1,9 @@
 import React from "react";
+import { BaseRound } from "../interfaces/round.interface";
 
-interface IRound {
-  game_type: string;
+interface IRound extends BaseRound {
+  minutes: number;
+  seconds: number;
 }
 
 export const RoundContext = React.createContext<IRound | null>(null);

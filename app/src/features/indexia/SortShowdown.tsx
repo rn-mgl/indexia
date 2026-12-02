@@ -22,9 +22,7 @@ const SortShowdown = () => {
 
   const [betLocked, setBetLocked] = React.useState(false);
 
-  const { game_type } = useRound();
-
-  console.log(game_type);
+  const { minutes, seconds } = useRound();
 
   const handleSelect = (algorithmId: SortingAlgorithmId) => {
     if (betLocked) return;
@@ -87,27 +85,6 @@ const SortShowdown = () => {
     );
   });
 
-  React.useEffect(() => {
-    const getRound = async () => {
-      try {
-        const response = await fetch(`/api/round`, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-
-        const resolve = await response.json();
-
-        console.log(resolve);
-      } catch (error) {
-        console.log(error);
-      }
-    };
-
-    getRound();
-  }, []);
-
   return (
     <div className="flex flex-col items-start justify-between gap-8 p-4 w-full h-auto">
       <div className="font-header flex flex-col gap-4 w-full">
@@ -128,33 +105,45 @@ const SortShowdown = () => {
           </p>
         </div>
       </div>
-      <div className="w-full flex bg-surface p-4 rounded-xl border border-text/10 h-auto flex-col items-start justify-between gap-4 text-xs">
-        <div className="flex flex-col items-start justify-between gap-4 t:flex-row w-full">
-          <div>
-            <p className="font-header text-text text-lg font-bold">
-              Round #N · Sort Showdown
-            </p>
-            <p className="font-body text-text/40">
-              24 random elements · winner = first to a fully sorted array
-            </p>
+
+      <div className="grid grid-cols-1 gap-4 w-full t:grid-cols-3">
+        <div className="w-full flex bg-surface p-4 rounded-xl border border-text/10 h-auto flex-col items-start justify-between gap-4 text-xs col-span-2">
+          <div className="flex flex-col items-start justify-between gap-4 t:flex-row w-full">
+            <div>
+              <p className="font-header text-text text-lg font-bold">
+                Round #N · Sort Showdown
+              </p>
+              <p className="font-body text-text/40">
+                24 random elements · winner = first to a fully sorted array
+              </p>
+            </div>
+
+            <button
+              type="button"
+              disabled={!selectedAlgorithm || betLocked}
+              onClick={handleBet}
+              className={`p-2 rounded-lg border border-text/10 font-header font-bold bg-background text-base px-4 ${
+                !selectedAlgorithm || betLocked
+                  ? "text-text/30 cursor-default"
+                  : "text-accent cursor-pointer"
+              }`}
+            >
+              {betLocked ? "Bet locked" : "Bet"}
+            </button>
           </div>
 
-          <button
-            type="button"
-            disabled={!selectedAlgorithm || betLocked}
-            onClick={handleBet}
-            className={`p-2 rounded-lg border border-text/10 font-header font-bold bg-background text-base px-4 ${
-              !selectedAlgorithm || betLocked
-                ? "text-text/30 cursor-default"
-                : "text-accent cursor-pointer"
-            }`}
-          >
-            {betLocked ? "Bet locked" : "Bet"}
-          </button>
+          <div className="items-start justify-start gap-2 w-full h-full grid grid-cols-1 l-s:grid-cols-2">
+            {algorithmCards}
+          </div>
         </div>
 
-        <div className="items-start justify-start gap-2 w-full h-full grid grid-cols-1 t:grid-cols-2">
-          {algorithmCards}
+        <div className="w-full p-4 rounded-lg border border-text/10 bg-surface col-span-1">
+          <div className="bg-background p-2 rounded-md text-text font-mono w-full">
+            <p className="text-center">
+              {`0${minutes < 0 ? 0 : minutes}`} :{" "}
+              {seconds < 10 ? `0${seconds < 0 ? 0 : seconds}` : seconds}
+            </p>
+          </div>
         </div>
       </div>
     </div>
