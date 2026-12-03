@@ -9,16 +9,45 @@ const sortingAlgorithmOptions: {
   id: SortingAlgorithmId;
   label: string;
   complexity: string;
+  multiplier: number;
 }[] = [
-  { id: "quickSort", label: "Quick Sort", complexity: "O(n log n)" },
-  { id: "insertionSort", label: "Insertion Sort", complexity: "O(n²)" },
-  { id: "selectionSort", label: "Selection Sort", complexity: "O(n²)" },
-  { id: "bubbleSort", label: "Bubble Sort", complexity: "O(n²)" },
+  {
+    id: "quickSort",
+    label: "Quick Sort",
+    complexity: "O(n log n)",
+    multiplier: 1.6,
+  },
+  {
+    id: "insertionSort",
+    label: "Insertion Sort",
+    complexity: "O(n²)",
+    multiplier: 3.2,
+  },
+  {
+    id: "selectionSort",
+    label: "Selection Sort",
+    complexity: "O(n²)",
+    multiplier: 4.5,
+  },
+  {
+    id: "bubbleSort",
+    label: "Bubble Sort",
+    complexity: "O(n²)",
+    multiplier: 6.0,
+  },
 ];
+
+const stakes = [25, 50, 75, 100] as const;
 
 const SortShowdown = () => {
   const [selectedAlgorithm, setSelectedAlgorithm] =
     React.useState<SortingAlgorithmId | null>(null);
+
+  const [selectedStake, setSelectedStake] = React.useState<25 | 50 | 75 | 100>(
+    50,
+  );
+
+  console.log(selectedAlgorithm);
 
   const [betLocked, setBetLocked] = React.useState(false);
 
@@ -28,6 +57,10 @@ const SortShowdown = () => {
     if (betLocked) return;
 
     setSelectedAlgorithm(algorithmId);
+  };
+
+  const handleSelectedStake = (stake: 25 | 50 | 75 | 100) => {
+    setSelectedStake(stake);
   };
 
   const handleBet = async () => {
@@ -48,6 +81,23 @@ const SortShowdown = () => {
       console.log(error);
     }
   };
+
+  const selectedAlgorithmDetails =
+    selectedAlgorithm &&
+    sortingAlgorithmOptions.find((algo) => algo.id === selectedAlgorithm);
+
+  const mappedStakes = stakes.map((stake) => {
+    return (
+      <button
+        onClick={() => handleSelectedStake(stake)}
+        key={stake}
+        className={`p-2 rounded-md w-full text-xs font-bold font-mono 
+          ${stake === selectedStake ? "bg-secondary text-background" : "text-text bg-background border-text/20 border"}`}
+      >
+        {stake}
+      </button>
+    );
+  });
 
   const algorithmCards = sortingAlgorithmOptions.map((option) => {
     const isSelected = option.id === selectedAlgorithm;
@@ -72,8 +122,12 @@ const SortShowdown = () => {
             : "border-text/20 cursor-pointer"
         } ${betLocked ? "cursor-default" : ""}`}
       >
-        <div className="flex flex-col text-nowrap w-32">
-          <p className="font-header font-medium text-text">{option.label}</p>
+        <div className="flex flex-row items-center justify-between text-nowrap w-full">
+          <p className="font-header font-medium text-text ">{option.label}</p>
+
+          <p className="p-1 rounded-md bg-accent/20 font-mono text-accent">
+            {option.multiplier}×
+          </p>
         </div>
 
         <div className="h-16 w-full">
@@ -137,13 +191,73 @@ const SortShowdown = () => {
           </div>
         </div>
 
-        <div className="w-full p-4 rounded-lg border border-text/10 bg-surface col-span-1">
+        <div className="w-full p-4 rounded-lg border border-text/10 bg-surface col-span-1 flex flex-col gap-4">
           <div className="bg-background p-2 rounded-md text-text font-mono w-full">
             <p className="text-center">
               {`0${minutes < 0 ? 0 : minutes}`} :{" "}
               {seconds < 10 ? `0${seconds < 0 ? 0 : seconds}` : seconds}
             </p>
           </div>
+
+          {selectedAlgorithmDetails && (
+            <div className="bg-background p-2 rounded-md border border-secondary flex flex-row items-center justify-between">
+              <div className="">
+                <p className=" font-body text-sm text-text">
+                  {selectedAlgorithmDetails.label}
+                </p>
+                <p className=" font-body text-xs text-text/50">
+                  {selectedAlgorithmDetails.complexity}
+                </p>
+              </div>
+
+              <p className="font-mono text-accent text-sm">
+                {selectedAlgorithmDetails.multiplier}×
+              </p>
+            </div>
+          )}
+
+          <div className="w-full flex flex-col gap-2">
+            <p className="font-header text-xs text-text/50 font-medium tracking-widest">
+              STAKE
+            </p>
+
+            <div className="w-full flex flex-row gap-2">{mappedStakes}</div>
+          </div>
+
+          {selectedAlgorithmDetails && (
+            <div className="w-full p-2 rounded-md bg-background flex flex-col gap-4">
+              <div className="text-xs w-full flex flex-row items-start justify-between">
+                <p className=" text-text/50 font-body">Stake</p>
+                <p className="font-mono font-medium text-text">
+                  {selectedStake}
+                </p>
+              </div>
+
+              <div className="text-xs w-full flex flex-row items-start justify-between">
+                <p className=" text-text/50 font-body">Odds</p>
+                <p className="font-mono font-medium text-accent">
+                  {selectedAlgorithmDetails.multiplier}×
+                </p>
+              </div>
+
+              <div className="w-full border border-text/20"></div>
+
+              <div className="text-xs w-full flex flex-row items-start justify-between">
+                <p className=" text-text/50 font-body font-medium">
+                  Potential win
+                </p>
+                <p className="font-mono font-medium text-primary text-lg">
+                  +{selectedStake * selectedAlgorithmDetails.multiplier}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {selectedAlgorithmDetails && (
+            <button className="w-full p-2.5 rounded-lg bg-primary font-body text-background text-xs font-bold">
+              Lock In
+            </button>
+          )}
         </div>
       </div>
     </div>
