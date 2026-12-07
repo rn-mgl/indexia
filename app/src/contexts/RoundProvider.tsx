@@ -21,6 +21,8 @@ export const RoundProvider = ({ children }: { children: React.ReactNode }) => {
 
   const roundTime = React.useRef<number | null>(null);
 
+  console.log(round.created_at);
+
   React.useEffect(() => {
     const getRound = async () => {
       try {

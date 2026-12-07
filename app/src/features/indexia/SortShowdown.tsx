@@ -47,11 +47,11 @@ const SortShowdown = () => {
     50,
   );
 
-  console.log(selectedAlgorithm);
-
   const [betLocked, setBetLocked] = React.useState(false);
 
-  const { minutes, seconds } = useRound();
+  const round = useRound();
+
+  // const roundDone = false;
 
   const handleSelect = (algorithmId: SortingAlgorithmId) => {
     if (betLocked) return;
@@ -63,20 +63,34 @@ const SortShowdown = () => {
     setSelectedStake(stake);
   };
 
-  const handleBet = async () => {
-    if (!selectedAlgorithm) return;
-
-    setBetLocked(true);
-
+  const handleLockInbet = async () => {
     try {
-      const response = await fetch(`/api/bet`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+      if (!selectedAlgorithmDetails) return;
 
-      const resolve = await response.json();
+      setBetLocked(true);
+
+      const body = {
+        amount: selectedStake,
+        payout: selectedStake * selectedAlgorithmDetails?.multiplier,
+        prediction: 100 - selectedAlgorithmDetails.multiplier * 10,
+        round_id: round.id,
+      };
+
+      try {
+        const response = await fetch(`/api/bet`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(body),
+        });
+
+        const resolve = await response.json();
+
+        console.log(resolve);
+      } catch (error) {
+        console.log(error);
+      }
     } catch (error) {
       console.log(error);
     }
@@ -90,8 +104,10 @@ const SortShowdown = () => {
     return (
       <button
         onClick={() => handleSelectedStake(stake)}
+        disabled={betLocked}
+        tabIndex={betLocked ? -1 : 1}
         key={stake}
-        className={`p-2 rounded-md w-full text-xs font-bold font-mono 
+        className={`p-2 rounded-md w-full text-xs font-bold font-mono ${betLocked ? "opacity-50" : ""}
           ${stake === selectedStake ? "bg-secondary text-background" : "text-text bg-background border-text/20 border"}`}
       >
         {stake}
@@ -139,6 +155,49 @@ const SortShowdown = () => {
     );
   });
 
+  React.useEffect(() => {
+    const bet = async () => {
+      if (!selectedAlgorithmDetails) return;
+
+      setBetLocked(true);
+
+      const body = {
+        amount: selectedStake,
+        payout: selectedStake * selectedAlgorithmDetails?.multiplier,
+        prediction: 100 - selectedAlgorithmDetails.multiplier * 10,
+        round_id: round.id,
+      };
+
+      try {
+        const response = await fetch(`/api/bet`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(body),
+        });
+
+        const resolve = await response.json();
+
+        console.log(resolve);
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setBetLocked(false);
+      }
+    };
+
+    if (round.minutes <= 0 && round.seconds <= 0) {
+      bet();
+    }
+  }, [
+    round.id,
+    round.minutes,
+    round.seconds,
+    selectedAlgorithmDetails,
+    selectedStake,
+  ]);
+
   return (
     <div className="flex flex-col items-start justify-between gap-8 p-4 w-full h-auto">
       <div className="font-header flex flex-col gap-4 w-full">
@@ -171,19 +230,6 @@ const SortShowdown = () => {
                 24 random elements · winner = first to a fully sorted array
               </p>
             </div>
-
-            <button
-              type="button"
-              disabled={!selectedAlgorithm || betLocked}
-              onClick={handleBet}
-              className={`p-2 rounded-lg border border-text/10 font-header font-bold bg-background text-base px-4 ${
-                !selectedAlgorithm || betLocked
-                  ? "text-text/30 cursor-default"
-                  : "text-accent cursor-pointer"
-              }`}
-            >
-              {betLocked ? "Bet locked" : "Bet"}
-            </button>
           </div>
 
           <div className="items-start justify-start gap-2 w-full h-full grid grid-cols-1 l-s:grid-cols-2">
@@ -194,8 +240,10 @@ const SortShowdown = () => {
         <div className="w-full p-4 rounded-lg border border-text/10 bg-surface col-span-1 flex flex-col gap-4">
           <div className="bg-background p-2 rounded-md text-text font-mono w-full">
             <p className="text-center">
-              {`0${minutes < 0 ? 0 : minutes}`} :{" "}
-              {seconds < 10 ? `0${seconds < 0 ? 0 : seconds}` : seconds}
+              {`0${round.minutes < 0 ? 0 : round.minutes}`} :{" "}
+              {round.seconds < 10
+                ? `0${round.seconds < 0 ? 0 : round.seconds}`
+                : round.seconds}
             </p>
           </div>
 
@@ -253,11 +301,19 @@ const SortShowdown = () => {
             </div>
           )}
 
-          {selectedAlgorithmDetails && (
-            <button className="w-full p-2.5 rounded-lg bg-primary font-body text-background text-xs font-bold">
-              Lock In
-            </button>
-          )}
+          {selectedAlgorithmDetails &&
+            (betLocked ? (
+              <div className="w-full text-center p-2.5 rounded-lg bg-accent/50 font-body text-background text-xs font-bold">
+                Locked
+              </div>
+            ) : (
+              <button
+                onClick={handleLockInbet}
+                className="w-full p-2.5 rounded-lg bg-primary font-body text-background text-xs font-bold"
+              >
+                Lock In
+              </button>
+            ))}
         </div>
       </div>
     </div>
