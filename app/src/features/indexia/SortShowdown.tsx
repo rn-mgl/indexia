@@ -51,7 +51,7 @@ const SortShowdown = () => {
 
   const round = useRound();
 
-  // const roundDone = false;
+  const roundDone = round.minutes === 0 && round.seconds === 0;
 
   const handleSelect = (algorithmId: SortingAlgorithmId) => {
     if (betLocked) return;
@@ -71,7 +71,7 @@ const SortShowdown = () => {
 
       const body = {
         amount: selectedStake,
-        payout: selectedStake * selectedAlgorithmDetails?.multiplier,
+        payout: 0,
         prediction: 100 - selectedAlgorithmDetails.multiplier * 10,
         round_id: round.id,
       };
@@ -147,7 +147,7 @@ const SortShowdown = () => {
         </div>
 
         <div className="h-16 w-full">
-          <SortingAnimation algorithm={option.id} paused={!betLocked} />
+          <SortingAnimation algorithm={option.id} paused={!roundDone} />
         </div>
 
         <p className="font-mono text-xs text-text/40">{option.complexity}</p>
@@ -162,15 +162,12 @@ const SortShowdown = () => {
       setBetLocked(true);
 
       const body = {
-        amount: selectedStake,
         payout: selectedStake * selectedAlgorithmDetails?.multiplier,
-        prediction: 100 - selectedAlgorithmDetails.multiplier * 10,
-        round_id: round.id,
       };
 
       try {
         const response = await fetch(`/api/bet`, {
-          method: "POST",
+          method: "PATCH",
           headers: {
             "Content-Type": "application/json",
           },

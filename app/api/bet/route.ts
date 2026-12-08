@@ -46,3 +46,39 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: false, data: { message } }, { status });
   }
 }
+
+export async function GET(req: NextRequest) {
+  try {
+    const session = getSessionCookie(req);
+
+    const cookie = req.headers.get("cookie") ?? "";
+
+    const url = env.SERVER_URL;
+    const query = new URLSearchParams(req.url).toString();
+
+    const response = await fetch(`${url}/bet/${query}`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        cookie: cookie,
+      },
+    });
+
+    const resolve: ServerResponse = await response.json();
+
+    if (!resolve.success) {
+      throw new ApiError(resolve.data.message, resolve.data.status);
+    }
+
+    const apiResponse: ApiResponse<typeof resolve.data> = {
+      success: true,
+      data: resolve.data,
+    };
+
+    return NextResponse.json(apiResponse, { status: 200 });
+  } catch (error) {
+    const { message, status } = extractApiError(error);
+
+    return NextResponse.json({ success: false, data: { message } }, { status });
+  }
+}
