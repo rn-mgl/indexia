@@ -1,6 +1,7 @@
 import React from "react";
 import { BaseBet, GetBetApiResponse } from "../interfaces/bet.interface";
 import { BetContext } from "./BetContext";
+import { useRound } from "./RoundProvider";
 
 export const BetProvider = ({ children }: { children: React.ReactNode }) => {
   const [bet, setBet] = React.useState<BaseBet>({
@@ -13,28 +14,43 @@ export const BetProvider = ({ children }: { children: React.ReactNode }) => {
     user_id: "",
   });
 
-  const getLatestBet = React.useCallback(async () => {
-    try {
-      const response = await fetch(`/api/bet`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+  const round = useRound();
 
-      const resolve: GetBetApiResponse = await response.json();
+  React.useEffect(() => {
+    const getLatestBet = async () => {
+      try {
+        // if there's already a bet record or no round fetched yet - stop
+        if (bet.id !== "" || round.id === "") return;
 
-      if (!resolve.success) {
-        throw new Error(resolve.data.error);
+        const searchParams = {
+          round_id: round.id,
+        };
+
+        const query = new URLSearchParams(searchParams).toString();
+
+        const response = await fetch(`/api/bet?${query}`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        });
+
+        const resolve: GetBetApiResponse = await response.json();
+
+        if (!resolve.success) {
+          throw new Error(resolve.data.error);
+        }
+
+        const { bet: latestBet } = resolve.data;
+
+        setBet(latestBet);
+      } catch (error) {
+        console.log(error);
       }
+    };
 
-      const { bet } = resolve.data;
-
-      setBet(bet);
-    } catch (error) {
-      console.log(error);
-    }
-  }, []);
+    getLatestBet();
+  }, [bet.id, round.id]);
 
   return (
     <BetContext.Provider value={{ ...bet }}>{children}</BetContext.Provider>

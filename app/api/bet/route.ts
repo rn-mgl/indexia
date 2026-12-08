@@ -54,9 +54,10 @@ export async function GET(req: NextRequest) {
     const cookie = req.headers.get("cookie") ?? "";
 
     const url = env.SERVER_URL;
-    const query = new URLSearchParams(req.url).toString();
+    const searchParams = new URL(req.url).searchParams;
+    const query = searchParams.toString();
 
-    const response = await fetch(`${url}/bet/${query}`, {
+    const response = await fetch(`${url}/bet?${query}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",

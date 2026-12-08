@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Sora } from "next/font/google";
 import "./globals.css";
 import { RoundProvider } from "./src/contexts/RoundProvider";
+import { BetProvider } from "./src/contexts/BetProvider";
 
 const headerFont = Sora({
   variable: "--font-header",
@@ -36,9 +37,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`flex flex-col ${headerFont.variable} ${bodyFont.variable} ${monoFont.variable}`}
     >
       <RoundProvider>
-        <body className="flex flex-col items-center justify-start bg-background min-h-full h-screen w-full overflow-y-auto scroll-smooth relative">
-          {children}
-        </body>
+        <BetProvider>
+          <body className="flex flex-col items-center justify-start bg-background min-h-full h-screen w-full overflow-y-auto scroll-smooth relative">
+            {children}
+          </body>
+        </BetProvider>
       </RoundProvider>
     </html>
   );
