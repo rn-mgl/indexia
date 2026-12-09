@@ -15,10 +15,10 @@ export type SortingAlgorithm = (
 ) => readonly SortFrame[];
 
 export type SortingAlgorithmId =
-  | "quickSort"
-  | "insertionSort"
-  | "selectionSort"
-  | "bubbleSort";
+  | "quick_sort"
+  | "insertion_sort"
+  | "selection_sort"
+  | "bubble_sort";
 
 export interface SortingAnimationProps {
   algorithm: SortingAlgorithmId;

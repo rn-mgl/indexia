@@ -1,7 +1,10 @@
+"use client";
+
 import React from "react";
 import { BaseBet, GetBetApiResponse } from "../interfaces/bet.interface";
 import { BetContext } from "./BetContext";
 import { useRound } from "./RoundProvider";
+import { SortingAlgorithmId } from "../interfaces/sorting.interface";
 
 export const BetProvider = ({ children }: { children: React.ReactNode }) => {
   const [bet, setBet] = React.useState<BaseBet>({
@@ -14,7 +17,36 @@ export const BetProvider = ({ children }: { children: React.ReactNode }) => {
     user_id: "",
   });
 
+  const [betLocked, setBetLocked] = React.useState(false);
+
+  const [selectedAlgorithm, setSelectedAlgorithm] =
+    React.useState<SortingAlgorithmId | null>(null);
+
+  const [selectedStake, setSelectedStake] = React.useState<
+    0 | 25 | 50 | 75 | 100
+  >(50);
+
   const round = useRound();
+
+  const handleSelect = React.useCallback(
+    (algorithmId: SortingAlgorithmId) => {
+      if (betLocked) return;
+
+      setSelectedAlgorithm(algorithmId);
+    },
+    [betLocked],
+  );
+
+  const handleSelectedStake = React.useCallback(
+    (stake: 0 | 25 | 50 | 75 | 100) => {
+      setSelectedStake(stake);
+    },
+    [],
+  );
+
+  const handleBetLocked = React.useCallback((status: boolean) => {
+    setBetLocked(status);
+  }, []);
 
   React.useEffect(() => {
     const getLatestBet = async () => {
@@ -43,7 +75,12 @@ export const BetProvider = ({ children }: { children: React.ReactNode }) => {
 
         const { bet: latestBet } = resolve.data;
 
+        if (!latestBet) return;
+
         setBet(latestBet);
+        setSelectedAlgorithm(latestBet.prediction as SortingAlgorithmId);
+        setSelectedStake(latestBet.amount);
+        setBetLocked(true);
       } catch (error) {
         console.log(error);
       }
@@ -53,6 +90,28 @@ export const BetProvider = ({ children }: { children: React.ReactNode }) => {
   }, [bet.id, round.id]);
 
   return (
-    <BetContext.Provider value={{ ...bet }}>{children}</BetContext.Provider>
+    <BetContext.Provider
+      value={{
+        ...bet,
+        selectedAlgorithm,
+        selectedStake,
+        betLocked,
+        handleBetLocked,
+        handleSelect,
+        handleSelectedStake,
+      }}
+    >
+      {children}
+    </BetContext.Provider>
   );
+};
+
+export const useBet = () => {
+  const context = React.useContext(BetContext);
+
+  if (!context) {
+    throw new Error("Can't use context");
+  }
+
+  return context;
 };

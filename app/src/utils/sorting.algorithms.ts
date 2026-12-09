@@ -21,7 +21,11 @@ export const quickSort: SortingAlgorithm = (values) => {
 
     let storeIndex = lowIndex;
 
-    for (let currentIndex = lowIndex; currentIndex < highIndex; currentIndex++) {
+    for (
+      let currentIndex = lowIndex;
+      currentIndex < highIndex;
+      currentIndex++
+    ) {
       recorder.capture({ activeIndices: [currentIndex], pivotIndex });
 
       if (recorder.getValues()[currentIndex] < pivotValue) {
@@ -63,7 +67,8 @@ export const insertionSort: SortingAlgorithm = (values) => {
 
     while (
       compareIndex > 0 &&
-      recorder.getValues()[compareIndex - 1] > recorder.getValues()[compareIndex]
+      recorder.getValues()[compareIndex - 1] >
+        recorder.getValues()[compareIndex]
     ) {
       recorder.capture({ activeIndices: [compareIndex - 1, compareIndex] });
 
@@ -93,13 +98,19 @@ export const selectionSort: SortingAlgorithm = (values) => {
   for (let currentIndex = 0; currentIndex < valueCount - 1; currentIndex++) {
     let minimumIndex = currentIndex;
 
-    for (let scanIndex = currentIndex + 1; scanIndex < valueCount; scanIndex++) {
+    for (
+      let scanIndex = currentIndex + 1;
+      scanIndex < valueCount;
+      scanIndex++
+    ) {
       recorder.capture({
         activeIndices: [minimumIndex, scanIndex],
         pivotIndex: currentIndex,
       });
 
-      if (recorder.getValues()[scanIndex] < recorder.getValues()[minimumIndex]) {
+      if (
+        recorder.getValues()[scanIndex] < recorder.getValues()[minimumIndex]
+      ) {
         minimumIndex = scanIndex;
       }
     }
@@ -186,8 +197,8 @@ export const bubbleSort: SortingAlgorithm = (values) => {
 };
 
 export const sortingAlgorithms = {
-  quickSort,
-  insertionSort,
-  selectionSort,
-  bubbleSort,
+  quick_sort: quickSort,
+  insertion_sort: insertionSort,
+  selection_sort: selectionSort,
+  bubble_sort: bubbleSort,
 } satisfies Record<SortingAlgorithmId, SortingAlgorithm>;

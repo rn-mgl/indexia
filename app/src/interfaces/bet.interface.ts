@@ -5,7 +5,7 @@ export interface BaseBet {
   user_id: string;
   round_id: string;
   prediction: string;
-  amount: number;
+  amount: 0 | 25 | 50 | 75 | 100;
   payout: number;
   created_at: string;
 }

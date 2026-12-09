@@ -4,6 +4,7 @@ import SortingAnimation from "@/components/sorting/SortingAnimation";
 import type { SortingAlgorithmId } from "@/src/interfaces/sorting.interface";
 import React from "react";
 import { useRound } from "../../contexts/RoundProvider";
+import { useBet } from "../../contexts/BetProvider";
 
 const sortingAlgorithmOptions: {
   id: SortingAlgorithmId;
@@ -12,25 +13,25 @@ const sortingAlgorithmOptions: {
   multiplier: number;
 }[] = [
   {
-    id: "quickSort",
+    id: "quick_sort",
     label: "Quick Sort",
     complexity: "O(n log n)",
     multiplier: 1.6,
   },
   {
-    id: "insertionSort",
+    id: "insertion_sort",
     label: "Insertion Sort",
     complexity: "O(n²)",
     multiplier: 3.2,
   },
   {
-    id: "selectionSort",
+    id: "selection_sort",
     label: "Selection Sort",
     complexity: "O(n²)",
     multiplier: 4.5,
   },
   {
-    id: "bubbleSort",
+    id: "bubble_sort",
     label: "Bubble Sort",
     complexity: "O(n²)",
     multiplier: 6.0,
@@ -40,39 +41,21 @@ const sortingAlgorithmOptions: {
 const stakes = [25, 50, 75, 100] as const;
 
 const SortShowdown = () => {
-  const [selectedAlgorithm, setSelectedAlgorithm] =
-    React.useState<SortingAlgorithmId | null>(null);
-
-  const [selectedStake, setSelectedStake] = React.useState<25 | 50 | 75 | 100>(
-    50,
-  );
-
-  const [betLocked, setBetLocked] = React.useState(false);
-
   const round = useRound();
+  const bet = useBet();
 
   const roundDone = round.minutes === 0 && round.seconds === 0;
-
-  const handleSelect = (algorithmId: SortingAlgorithmId) => {
-    if (betLocked) return;
-
-    setSelectedAlgorithm(algorithmId);
-  };
-
-  const handleSelectedStake = (stake: 25 | 50 | 75 | 100) => {
-    setSelectedStake(stake);
-  };
 
   const handleLockInbet = async () => {
     try {
       if (!selectedAlgorithmDetails) return;
 
-      setBetLocked(true);
+      bet.handleBetLocked(true);
 
       const body = {
-        amount: selectedStake,
+        amount: bet.selectedStake,
         payout: 0,
-        prediction: 100 - selectedAlgorithmDetails.multiplier * 10,
+        prediction: bet.selectedAlgorithm,
         round_id: round.id,
       };
 
@@ -97,18 +80,18 @@ const SortShowdown = () => {
   };
 
   const selectedAlgorithmDetails =
-    selectedAlgorithm &&
-    sortingAlgorithmOptions.find((algo) => algo.id === selectedAlgorithm);
+    bet.selectedAlgorithm &&
+    sortingAlgorithmOptions.find((algo) => algo.id === bet.selectedAlgorithm);
 
   const mappedStakes = stakes.map((stake) => {
     return (
       <button
-        onClick={() => handleSelectedStake(stake)}
-        disabled={betLocked}
-        tabIndex={betLocked ? -1 : 1}
+        onClick={() => bet.handleSelectedStake(stake)}
+        disabled={bet.betLocked}
+        tabIndex={bet.betLocked ? -1 : 1}
         key={stake}
-        className={`p-2 rounded-md w-full text-xs font-bold font-mono ${betLocked ? "opacity-50" : ""}
-          ${stake === selectedStake ? "bg-secondary text-background" : "text-text bg-background border-text/20 border"}`}
+        className={`p-2 rounded-md w-full text-xs font-bold font-mono ${bet.betLocked ? "opacity-50" : ""}
+          ${stake === bet.selectedStake ? "bg-secondary text-background" : "text-text bg-background border-text/20 border"}`}
       >
         {stake}
       </button>
@@ -116,27 +99,27 @@ const SortShowdown = () => {
   });
 
   const algorithmCards = sortingAlgorithmOptions.map((option) => {
-    const isSelected = option.id === selectedAlgorithm;
+    const isSelected = option.id === bet.selectedAlgorithm;
 
     return (
       <div
         key={option.id}
         role="button"
-        tabIndex={betLocked ? -1 : 0}
+        tabIndex={bet.betLocked ? -1 : 0}
         aria-pressed={isSelected}
-        aria-disabled={betLocked}
-        onClick={() => handleSelect(option.id)}
+        aria-disabled={bet.betLocked}
+        onClick={() => bet.handleSelect(option.id)}
         onKeyDown={(event) => {
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
-            handleSelect(option.id);
+            bet.handleSelect(option.id);
           }
         }}
         className={`bg-background p-2 h-full gap-2 border w-full rounded-lg flex flex-col items-start justify-between text-left transition-colors ${
           isSelected
             ? "border-primary bg-primary/5 cursor-default"
             : "border-text/20 cursor-pointer"
-        } ${betLocked ? "cursor-default" : ""}`}
+        } ${bet.betLocked ? "cursor-default" : ""}`}
       >
         <div className="flex flex-row items-center justify-between text-nowrap w-full">
           <p className="font-header font-medium text-text ">{option.label}</p>
@@ -156,13 +139,13 @@ const SortShowdown = () => {
   });
 
   React.useEffect(() => {
-    const bet = async () => {
+    const patchBet = async () => {
       if (!selectedAlgorithmDetails) return;
 
-      setBetLocked(true);
+      bet.handleBetLocked(true);
 
       const body = {
-        payout: selectedStake * selectedAlgorithmDetails?.multiplier,
+        payout: bet.selectedStake * selectedAlgorithmDetails?.multiplier,
       };
 
       try {
@@ -180,20 +163,14 @@ const SortShowdown = () => {
       } catch (error) {
         console.log(error);
       } finally {
-        setBetLocked(false);
+        bet.handleBetLocked(false);
       }
     };
 
     if (round.minutes <= 0 && round.seconds <= 0) {
-      bet();
+      patchBet();
     }
-  }, [
-    round.id,
-    round.minutes,
-    round.seconds,
-    selectedAlgorithmDetails,
-    selectedStake,
-  ]);
+  }, [round.id, round.minutes, round.seconds, selectedAlgorithmDetails, bet]);
 
   return (
     <div className="flex flex-col items-start justify-between gap-8 p-4 w-full h-auto">
@@ -274,7 +251,7 @@ const SortShowdown = () => {
               <div className="text-xs w-full flex flex-row items-start justify-between">
                 <p className=" text-text/50 font-body">Stake</p>
                 <p className="font-mono font-medium text-text">
-                  {selectedStake}
+                  {bet.selectedStake}
                 </p>
               </div>
 
@@ -292,14 +269,14 @@ const SortShowdown = () => {
                   Potential win
                 </p>
                 <p className="font-mono font-medium text-primary text-lg">
-                  +{selectedStake * selectedAlgorithmDetails.multiplier}
+                  +{bet.selectedStake * selectedAlgorithmDetails.multiplier}
                 </p>
               </div>
             </div>
           )}
 
           {selectedAlgorithmDetails &&
-            (betLocked ? (
+            (bet.betLocked ? (
               <div className="w-full text-center p-2.5 rounded-lg bg-accent/50 font-body text-background text-xs font-bold">
                 Locked
               </div>
