@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { SortingAnimationProps } from "@/src/interfaces/sorting.interface";
 import { sortingAlgorithms } from "@/src/utils/sorting.algorithms";
 import {
@@ -16,6 +16,8 @@ export default function SortingAnimation(props: SortingAnimationProps) {
   const stepMs = props.stepMs ?? STEP_MS;
   const pauseMs = props.pauseMs ?? PAUSE_MS;
   const paused = props.paused ?? false;
+  const loop = props.loop ?? true;
+  const onFinish = props.onFinish;
 
   const sortAlgorithm = sortingAlgorithms[algorithmId];
 
@@ -23,6 +25,8 @@ export default function SortingAnimation(props: SortingAnimationProps) {
     inputValues: initialValues,
     frameIndex: 0,
   });
+
+  const hasFinished = useRef(false);
 
   const frames = useMemo(
     () => sortAlgorithm(playback.inputValues),
@@ -37,6 +41,16 @@ export default function SortingAnimation(props: SortingAnimationProps) {
     if (paused) return;
 
     const isFinished = frameIndex >= frames.length - 1;
+
+    if (isFinished && !loop) {
+      if (hasFinished.current) return;
+
+      hasFinished.current = true;
+      onFinish?.();
+
+      return;
+    }
+
     const timeoutId = setTimeout(
       () =>
         setPlayback((previousPlayback) =>
@@ -51,7 +65,7 @@ export default function SortingAnimation(props: SortingAnimationProps) {
     );
 
     return () => clearTimeout(timeoutId);
-  }, [frameIndex, frames.length, pauseMs, stepMs, paused]);
+  }, [frameIndex, frames.length, loop, onFinish, pauseMs, stepMs, paused]);
 
   if (!currentFrame) return null;
 

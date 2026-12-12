@@ -1,8 +1,13 @@
 "use client";
 
 import React from "react";
+import { useRouter } from "next/navigation";
 import { GameContext } from "@/contexts/GameContext";
-import { ROUND_DURATION_MS, ROUND_TICK_MS } from "@/configs/round.config";
+import {
+  LATEST_ROUND_DELAY_MS,
+  ROUND_DURATION_MS,
+  ROUND_TICK_MS,
+} from "@/configs/round.config";
 import {
   BaseBet,
   GetBetApiResponse,
@@ -10,7 +15,7 @@ import {
 } from "@/interfaces/bet.interface";
 import { BaseRound } from "@/interfaces/round.interface";
 import { SortingAlgorithmId } from "@/interfaces/sorting.interface";
-import { fetchCurrentRound } from "@/utils/round.util";
+import { fetchLatestRound, fetchRoundById } from "@/utils/round.util";
 import { isSortingAlgorithmId } from "@/utils/sorting.util";
 
 const INITIAL_ROUND: BaseRound = {
@@ -34,8 +39,13 @@ const INITIAL_BET: BaseBet = {
   user_id: "",
 };
 
-export const GameProvider = (props: React.PropsWithChildren) => {
+export const GameProvider = (
+  props: React.PropsWithChildren<{ roundId: string }>,
+) => {
+  const router = useRouter();
+
   const [round, setRound] = React.useState<BaseRound>(INITIAL_ROUND);
+  const [latestRoundId, setLatestRoundId] = React.useState("");
   const [minutes, setMinutes] = React.useState(0);
   const [seconds, setSeconds] = React.useState(0);
   const [isRoundComplete, setIsRoundComplete] = React.useState(false);
@@ -47,7 +57,8 @@ export const GameProvider = (props: React.PropsWithChildren) => {
   const [selectedStake, setSelectedStake] = React.useState<StakeAmount>(50);
 
   const previousRoundId = React.useRef("");
-  const completedRoundId = React.useRef("");
+
+  const isRoundLoading = props.roundId !== "" && round.id !== props.roundId;
 
   const applyRound = React.useCallback((nextRound: BaseRound) => {
     setRound(nextRound);
@@ -91,21 +102,24 @@ export const GameProvider = (props: React.PropsWithChildren) => {
     setBetLocked(true);
   }, []);
 
-  // Load the first active round.
+  // Load the round selected from the game list.
   React.useEffect(() => {
-    if (round.created_at !== "") return;
+    if (!props.roundId) return;
 
     let ignore = false;
 
     const loadRound = async () => {
       try {
-        const nextRound = await fetchCurrentRound();
+        const nextRound = await fetchRoundById(props.roundId);
 
         if (ignore) return;
 
         applyRound(nextRound);
+        setLatestRoundId(nextRound.id);
       } catch (error) {
         console.log(error);
+
+        if (!ignore) router.replace("/indexia");
       }
     };
 
@@ -114,40 +128,31 @@ export const GameProvider = (props: React.PropsWithChildren) => {
     return () => {
       ignore = true;
     };
-  }, [applyRound, round.created_at]);
+  }, [applyRound, props.roundId, router]);
 
-  // Load the next round once the current countdown finishes.
+  // Once the timer finishes, check for the next round for the link only.
   React.useEffect(() => {
-    if (
-      !isRoundComplete ||
-      round.id === "" ||
-      completedRoundId.current === round.id
-    ) {
-      return;
-    }
-
-    completedRoundId.current = round.id;
+    if (!props.roundId || !isRoundComplete) return;
 
     let ignore = false;
 
-    const loadNextRound = async () => {
+    const timeoutId = setTimeout(async () => {
       try {
-        const nextRound = await fetchCurrentRound();
+        const latestRound = await fetchLatestRound();
 
         if (ignore) return;
 
-        applyRound(nextRound);
+        setLatestRoundId(latestRound.id);
       } catch (error) {
         console.log(error);
       }
-    };
-
-    loadNextRound();
+    }, LATEST_ROUND_DELAY_MS);
 
     return () => {
       ignore = true;
+      clearTimeout(timeoutId);
     };
-  }, [applyRound, isRoundComplete, round.id]);
+  }, [isRoundComplete, props.roundId]);
 
   // Derive the countdown from the round's creation timestamp.
   React.useEffect(() => {
@@ -222,6 +227,8 @@ export const GameProvider = (props: React.PropsWithChildren) => {
       value={{
         round: { ...round, minutes, seconds, isRoundComplete },
         bet: { ...bet, selectedAlgorithm, selectedStake, betLocked },
+        latestRoundId,
+        isRoundLoading,
         handleSelect,
         handleSelectedStake,
         handleBetPlaced,

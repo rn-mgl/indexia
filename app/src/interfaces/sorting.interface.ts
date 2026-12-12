@@ -33,4 +33,6 @@ export interface SortingAnimationProps {
   stepMs?: number;
   pauseMs?: number;
   paused?: boolean;
+  loop?: boolean;
+  onFinish?: () => void;
 }

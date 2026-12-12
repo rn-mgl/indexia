@@ -1,3 +1,4 @@
+import { ROUND_DURATION_MS } from "@/configs/round.config";
 import type {
   BaseRound,
   GetRoundApiResponse,
@@ -11,9 +12,45 @@ export const formatRoundTime = (minutes: number, seconds: number) => {
   return `${String(safeMinutes).padStart(2, "0")} : ${String(safeSeconds).padStart(2, "0")}`;
 };
 
-export const fetchCurrentRound = async (): Promise<BaseRound> => {
+export const isRoundInCurrentWindow = (
+  createdAt: string,
+  now: Date = new Date(),
+) => {
+  const createdTime = new Date(createdAt).getTime();
+
+  if (Number.isNaN(createdTime)) return false;
+
+  const currentWindowStart =
+    Math.floor(now.getTime() / ROUND_DURATION_MS) * ROUND_DURATION_MS;
+
+  const roundWindowStart =
+    Math.floor(createdTime / ROUND_DURATION_MS) * ROUND_DURATION_MS;
+
+  return currentWindowStart === roundWindowStart;
+};
+
+export const fetchLatestRound = async (): Promise<BaseRound> => {
   const response = await fetch(`/api/round`, {
     method: "GET",
+    cache: "no-store",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+
+  const resolve: GetRoundApiResponse = await response.json();
+
+  if (!resolve.success) {
+    throw new Error(resolve.data.error);
+  }
+
+  return resolve.data.round;
+};
+
+export const fetchRoundById = async (id: string): Promise<BaseRound> => {
+  const response = await fetch(`/api/round/${id}`, {
+    method: "GET",
+    cache: "no-store",
     headers: {
       "Content-Type": "application/json",
     },

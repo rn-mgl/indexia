@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import SortingAnimation from "@/components/sorting/SortingAnimation";
 import { STAKE_AMOUNTS } from "@/configs/bet.config";
 import { SORTING_ALGORITHM_OPTIONS } from "@/configs/sorting.config";
@@ -14,13 +15,46 @@ import type {
 import { formatRoundTime } from "@/utils/round.util";
 import { getSortingAlgorithmOption } from "@/utils/sorting.util";
 
+const SortShowdownLoading = () => {
+  return (
+    <div className="fade-in flex flex-col items-start justify-start gap-8 p-4 w-full h-auto">
+      <div className="flex flex-col gap-4 w-full animate-pulse">
+        <div className="h-9 w-3/4 max-w-md rounded-lg bg-surface" />
+        <div className="h-4 w-full max-w-xl rounded bg-surface" />
+        <div className="h-5 w-48 rounded bg-surface" />
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 w-full t:grid-cols-3 animate-pulse">
+        <div className="col-span-2 h-72 rounded-xl bg-surface" />
+        <div className="col-span-1 h-72 rounded-xl bg-surface" />
+      </div>
+    </div>
+  );
+};
+
 const SortShowdown = () => {
   const game = useGame();
   const round = game.round;
   const bet = game.bet;
 
   const [isLockingBet, setIsLockingBet] = React.useState(false);
+  const [animationState, setAnimationState] = React.useState({
+    roundId: "",
+    stopped: false,
+  });
   const patchedBetId = React.useRef("");
+
+  const animationStopped =
+    animationState.roundId === round.id ? animationState.stopped : false;
+
+  const hasNewRound =
+    round.id !== "" &&
+    game.latestRoundId !== "" &&
+    game.latestRoundId !== round.id;
+
+  const handleAnimationFinish = React.useCallback(() => {
+    setAnimationState({ roundId: round.id, stopped: true });
+  }, [round.id]);
 
   const selectedAlgorithmDetails = getSortingAlgorithmOption(
     bet.selectedAlgorithm,
@@ -117,6 +151,10 @@ const SortShowdown = () => {
     selectedAlgorithmDetails,
   ]);
 
+  if (game.isRoundLoading) {
+    return <SortShowdownLoading />;
+  }
+
   const mappedStakes = STAKE_AMOUNTS.map((stake) => {
     return (
       <button
@@ -125,7 +163,7 @@ const SortShowdown = () => {
         disabled={bet.betLocked}
         tabIndex={bet.betLocked ? -1 : 0}
         key={stake}
-        className={`p-2 rounded-md w-full text-xs font-bold font-mono ${bet.betLocked ? "opacity-50" : ""}
+        className={`p-2 rounded-md w-full text-xs font-bold font-mono transition-all duration-200 ${bet.betLocked ? "opacity-50" : ""}
           ${stake === bet.selectedStake ? "bg-secondary text-background" : "text-text bg-background border-text/20 border"}`}
       >
         {stake}
@@ -150,7 +188,7 @@ const SortShowdown = () => {
             game.handleSelect(option.id);
           }
         }}
-        className={`bg-background p-2 h-full gap-2 border w-full rounded-lg flex flex-col items-start justify-between text-left transition-colors ${
+        className={`bg-background p-2 h-full gap-2 border w-full rounded-lg flex flex-col items-start justify-between text-left transition-all duration-200 ${
           isSelected
             ? "border-primary bg-primary/5 cursor-default"
             : "border-text/20 cursor-pointer"
@@ -166,8 +204,11 @@ const SortShowdown = () => {
 
         <div className="h-16 w-full">
           <SortingAnimation
+            key={`${round.id}-${option.id}`}
             algorithm={option.id}
-            paused={!round.isRoundComplete}
+            paused={!round.isRoundComplete || animationStopped}
+            loop={false}
+            onFinish={handleAnimationFinish}
           />
         </div>
 
@@ -183,7 +224,7 @@ const SortShowdown = () => {
     round.id !== "";
 
   return (
-    <div className="flex flex-col items-start justify-between gap-8 p-4 w-full h-auto">
+    <div className="fade-in flex flex-col items-start justify-between gap-8 p-4 w-full h-auto">
       <div className="font-header flex flex-col gap-4 w-full">
         <p className="text-text font-bold text-2xl t:text-3xl l-s:text-4xl">
           Pick the <span className="text-primary">fastest</span> sort.
@@ -228,8 +269,17 @@ const SortShowdown = () => {
             </p>
           </div>
 
+          {hasNewRound && (
+            <Link
+              href={`/indexia/${round.game_type}/${game.latestRoundId}`}
+              className="fade-in w-full text-center p-2.5 rounded-lg bg-secondary text-background font-body text-xs font-bold transition-transform duration-200 hover:-translate-y-0.5"
+            >
+              New round started · Play latest
+            </Link>
+          )}
+
           {selectedAlgorithmDetails && (
-            <div className="bg-background p-2 rounded-md border border-secondary flex flex-row items-center justify-between">
+            <div className="fade-in bg-background p-2 rounded-md border border-secondary flex flex-row items-center justify-between">
               <div className="">
                 <p className=" font-body text-sm text-text">
                   {selectedAlgorithmDetails.label}
@@ -254,7 +304,7 @@ const SortShowdown = () => {
           </div>
 
           {selectedAlgorithmDetails && (
-            <div className="w-full p-2 rounded-md bg-background flex flex-col gap-4">
+            <div className="fade-in w-full p-2 rounded-md bg-background flex flex-col gap-4">
               <div className="text-xs w-full flex flex-row items-start justify-between">
                 <p className=" text-text/50 font-body">Stake</p>
                 <p className="font-mono font-medium text-text">
@@ -282,23 +332,25 @@ const SortShowdown = () => {
             </div>
           )}
 
-          {selectedAlgorithmDetails &&
-            (bet.betLocked ? (
-              <div className="w-full text-center p-2.5 rounded-lg bg-accent/50 font-body text-background text-xs font-bold">
-                Locked
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={handleLockInBet}
-                disabled={!canLockBet}
-                className={`w-full p-2.5 rounded-lg bg-primary font-body text-background text-xs font-bold ${
-                  canLockBet ? "" : "opacity-50"
-                }`}
-              >
-                {isLockingBet ? "Locking..." : "Lock In"}
-              </button>
-            ))}
+          {selectedAlgorithmDetails && (
+            <button
+              type="button"
+              onClick={handleLockInBet}
+              disabled={!canLockBet}
+              aria-live="polite"
+              className={`w-full p-2.5 rounded-lg font-body text-background text-xs font-bold transition-all duration-200 ${
+                bet.betLocked
+                  ? "bg-accent/50 cursor-default"
+                  : "bg-primary hover:bg-primary/90"
+              } ${canLockBet ? "" : "opacity-50"}`}
+            >
+              {bet.betLocked
+                ? "Locked"
+                : isLockingBet
+                  ? "Locking..."
+                  : "Lock In"}
+            </button>
+          )}
         </div>
       </div>
     </div>

@@ -45,6 +45,7 @@ export async function GET(req: NextRequest) {
 
     const response = await fetch(`${url}/round`, {
       method: "GET",
+      cache: "no-store",
       headers: {
         "Content-Type": "application/json",
         cookie: cookie,

@@ -16,9 +16,17 @@ export interface BetState extends BaseBet {
   betLocked: boolean;
 }
 
+export interface GameOption {
+  id: string;
+  name: string;
+  description: string;
+}
+
 export interface GameContextValue {
   round: RoundState;
   bet: BetState;
+  latestRoundId: string;
+  isRoundLoading: boolean;
   handleSelect: (algorithmId: SortingAlgorithmId) => void;
   handleSelectedStake: (stake: StakeAmount) => void;
   handleBetPlaced: (bet: BaseBet) => void;
