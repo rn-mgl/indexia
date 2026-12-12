@@ -76,20 +76,20 @@ export const GameProvider = (
 
   const handleSelect = React.useCallback(
     (algorithmId: SortingAlgorithmId) => {
-      if (betLocked) return;
+      if (betLocked || isRoundComplete) return;
 
       setSelectedAlgorithm(algorithmId);
     },
-    [betLocked],
+    [betLocked, isRoundComplete],
   );
 
   const handleSelectedStake = React.useCallback(
     (stake: StakeAmount) => {
-      if (betLocked) return;
+      if (betLocked || isRoundComplete) return;
 
       setSelectedStake(stake);
     },
-    [betLocked],
+    [betLocked, isRoundComplete],
   );
 
   // Lock the controls only after the API confirms the bet exists.

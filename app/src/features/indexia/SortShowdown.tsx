@@ -52,6 +52,8 @@ const SortShowdown = () => {
     game.latestRoundId !== "" &&
     game.latestRoundId !== round.id;
 
+  const isSelectionDisabled = bet.betLocked || round.isRoundComplete;
+
   const handleAnimationFinish = React.useCallback(() => {
     setAnimationState({ roundId: round.id, stopped: true });
   }, [round.id]);
@@ -160,10 +162,10 @@ const SortShowdown = () => {
       <button
         type="button"
         onClick={() => game.handleSelectedStake(stake)}
-        disabled={bet.betLocked}
-        tabIndex={bet.betLocked ? -1 : 0}
+        disabled={isSelectionDisabled}
+        tabIndex={isSelectionDisabled ? -1 : 0}
         key={stake}
-        className={`p-2 rounded-md w-full text-xs font-bold font-mono transition-all duration-200 ${bet.betLocked ? "opacity-50" : ""}
+        className={`p-2 rounded-md w-full text-xs font-bold font-mono transition-all duration-200 ${isSelectionDisabled ? "opacity-50" : ""}
           ${stake === bet.selectedStake ? "bg-secondary text-background" : "text-text bg-background border-text/20 border"}`}
       >
         {stake}
@@ -178,11 +180,17 @@ const SortShowdown = () => {
       <div
         key={option.id}
         role="button"
-        tabIndex={bet.betLocked ? -1 : 0}
+        tabIndex={isSelectionDisabled ? -1 : 0}
         aria-pressed={isSelected}
-        aria-disabled={bet.betLocked}
-        onClick={() => game.handleSelect(option.id)}
+        aria-disabled={isSelectionDisabled}
+        onClick={() => {
+          if (isSelectionDisabled) return;
+
+          game.handleSelect(option.id);
+        }}
         onKeyDown={(event) => {
+          if (isSelectionDisabled) return;
+
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
             game.handleSelect(option.id);
@@ -192,7 +200,7 @@ const SortShowdown = () => {
           isSelected
             ? "border-primary bg-primary/5 cursor-default"
             : "border-text/20 cursor-pointer"
-        } ${bet.betLocked ? "cursor-default" : ""}`}
+        } ${isSelectionDisabled ? "cursor-default opacity-50" : ""}`}
       >
         <div className="flex flex-row items-center justify-between text-nowrap w-full">
           <p className="font-header font-medium text-text ">{option.label}</p>
