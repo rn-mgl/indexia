@@ -2,7 +2,7 @@ import type {
   SortingAlgorithm,
   SortingAlgorithmId,
 } from "@/src/interfaces/sorting.interface";
-import { createFrameRecorder } from "./sorting.util";
+import { createFrameRecorder } from "@/utils/sorting.util";
 
 export const quickSort: SortingAlgorithm = (values) => {
   const recorder = createFrameRecorder(values);

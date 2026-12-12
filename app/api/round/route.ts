@@ -5,7 +5,6 @@ import {
 } from "@/app/src/interfaces/api.interface";
 import ApiError from "@/app/src/libs/api.lib";
 import { extractApiError } from "@/app/src/utils/api.util";
-import { getSessionCookie } from "better-auth/cookies";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {

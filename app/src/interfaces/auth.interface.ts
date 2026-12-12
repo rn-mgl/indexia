@@ -1,4 +1,4 @@
-import { ApiResponse } from "./api.interface";
+import { ApiResponse } from "@/interfaces/api.interface";
 
 export type RegisterApiResponse = ApiResponse<{ message: string }>;
 

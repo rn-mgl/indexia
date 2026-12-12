@@ -1,17 +1,10 @@
 import Link from "next/link";
-import React from "react";
 import Logo from "@/components/global/Logo";
 import SortingAnimation from "@/components/sorting/SortingAnimation";
-
-const sortingAlgorithmOptions = [
-  { id: "quickSort", label: "Quick Sort" },
-  { id: "insertionSort", label: "Insertion Sort" },
-  { id: "selectionSort", label: "Selection Sort" },
-  { id: "bubbleSort", label: "Bubble Sort" },
-] as const;
+import { SORTING_ALGORITHM_OPTIONS } from "@/configs/sorting.config";
 
 const Hero = () => {
-  const algorithmCards = sortingAlgorithmOptions.map((option) => (
+  const algorithmCards = SORTING_ALGORITHM_OPTIONS.map((option) => (
     <div
       key={option.id}
       className="bg-background p-2 h-full gap-8 border-text/20 w-full border rounded-lg flex flex-row items-start justify-between"

@@ -1,94 +1,129 @@
 "use client";
 
-import SortingAnimation from "@/components/sorting/SortingAnimation";
-import type { SortingAlgorithmId } from "@/src/interfaces/sorting.interface";
 import React from "react";
-import { useRound } from "../../contexts/RoundProvider";
-import { useBet } from "../../contexts/BetProvider";
-
-const sortingAlgorithmOptions: {
-  id: SortingAlgorithmId;
-  label: string;
-  complexity: string;
-  multiplier: number;
-}[] = [
-  {
-    id: "quick_sort",
-    label: "Quick Sort",
-    complexity: "O(n log n)",
-    multiplier: 1.6,
-  },
-  {
-    id: "insertion_sort",
-    label: "Insertion Sort",
-    complexity: "O(n²)",
-    multiplier: 3.2,
-  },
-  {
-    id: "selection_sort",
-    label: "Selection Sort",
-    complexity: "O(n²)",
-    multiplier: 4.5,
-  },
-  {
-    id: "bubble_sort",
-    label: "Bubble Sort",
-    complexity: "O(n²)",
-    multiplier: 6.0,
-  },
-];
-
-const stakes = [25, 50, 75, 100] as const;
+import SortingAnimation from "@/components/sorting/SortingAnimation";
+import { STAKE_AMOUNTS } from "@/configs/bet.config";
+import { SORTING_ALGORITHM_OPTIONS } from "@/configs/sorting.config";
+import { useGame } from "@/contexts/GameProvider";
+import type {
+  PlaceBetApiResponse,
+  PlaceBetPayload,
+  UpdateBetApiResponse,
+  UpdateBetPayload,
+} from "@/interfaces/bet.interface";
+import { formatRoundTime } from "@/utils/round.util";
+import { getSortingAlgorithmOption } from "@/utils/sorting.util";
 
 const SortShowdown = () => {
-  const round = useRound();
-  const bet = useBet();
+  const game = useGame();
+  const round = game.round;
+  const bet = game.bet;
 
-  const roundDone = round.minutes === 0 && round.seconds === 0;
+  const [isLockingBet, setIsLockingBet] = React.useState(false);
+  const patchedBetId = React.useRef("");
 
-  const handleLockInbet = async () => {
+  const selectedAlgorithmDetails = getSortingAlgorithmOption(
+    bet.selectedAlgorithm,
+  );
+
+  const handleLockInBet = async () => {
+    if (
+      !selectedAlgorithmDetails ||
+      !round.id ||
+      round.isRoundComplete ||
+      bet.betLocked ||
+      isLockingBet
+    ) {
+      return;
+    }
+
+    setIsLockingBet(true);
+
     try {
-      if (!selectedAlgorithmDetails) return;
-
-      bet.handleBetLocked(true);
-
-      const body = {
+      const payload: PlaceBetPayload = {
         amount: bet.selectedStake,
         payout: 0,
-        prediction: bet.selectedAlgorithm,
+        prediction: selectedAlgorithmDetails.id,
         round_id: round.id,
       };
 
-      try {
-        const response = await fetch(`/api/bet`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(body),
-        });
+      const response = await fetch(`/api/bet`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
 
-        const resolve = await response.json();
+      const resolve: PlaceBetApiResponse = await response.json();
 
-        console.log(resolve);
-      } catch (error) {
-        console.log(error);
+      if (!resolve.success) {
+        throw new Error(resolve.data.error);
       }
+
+      // Only lock the controls after the API confirms the bet.
+      game.handleBetPlaced(resolve.data.bet);
     } catch (error) {
       console.log(error);
+    } finally {
+      setIsLockingBet(false);
     }
   };
 
-  const selectedAlgorithmDetails =
-    bet.selectedAlgorithm &&
-    sortingAlgorithmOptions.find((algo) => algo.id === bet.selectedAlgorithm);
+  // Temporary frontend payout calculation until the backend owns settlement.
+  React.useEffect(() => {
+    if (
+      !round.isRoundComplete ||
+      !bet.id ||
+      !bet.betLocked ||
+      !selectedAlgorithmDetails ||
+      patchedBetId.current === bet.id
+    ) {
+      return;
+    }
 
-  const mappedStakes = stakes.map((stake) => {
+    const patchBet = async () => {
+      patchedBetId.current = bet.id;
+
+      try {
+        const payload: UpdateBetPayload = {
+          payout: bet.selectedStake * selectedAlgorithmDetails.multiplier,
+        };
+
+        const response = await fetch(`/api/bet/${bet.id}`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        });
+
+        const resolve: UpdateBetApiResponse = await response.json();
+
+        if (!resolve.success) {
+          throw new Error(resolve.data.error);
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    patchBet();
+  }, [
+    bet.betLocked,
+    bet.id,
+    bet.selectedStake,
+    round.isRoundComplete,
+    selectedAlgorithmDetails,
+  ]);
+
+  const mappedStakes = STAKE_AMOUNTS.map((stake) => {
     return (
       <button
-        onClick={() => bet.handleSelectedStake(stake)}
+        type="button"
+        onClick={() => game.handleSelectedStake(stake)}
         disabled={bet.betLocked}
-        tabIndex={bet.betLocked ? -1 : 1}
+        tabIndex={bet.betLocked ? -1 : 0}
         key={stake}
         className={`p-2 rounded-md w-full text-xs font-bold font-mono ${bet.betLocked ? "opacity-50" : ""}
           ${stake === bet.selectedStake ? "bg-secondary text-background" : "text-text bg-background border-text/20 border"}`}
@@ -98,7 +133,7 @@ const SortShowdown = () => {
     );
   });
 
-  const algorithmCards = sortingAlgorithmOptions.map((option) => {
+  const algorithmCards = SORTING_ALGORITHM_OPTIONS.map((option) => {
     const isSelected = option.id === bet.selectedAlgorithm;
 
     return (
@@ -108,11 +143,11 @@ const SortShowdown = () => {
         tabIndex={bet.betLocked ? -1 : 0}
         aria-pressed={isSelected}
         aria-disabled={bet.betLocked}
-        onClick={() => bet.handleSelect(option.id)}
+        onClick={() => game.handleSelect(option.id)}
         onKeyDown={(event) => {
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
-            bet.handleSelect(option.id);
+            game.handleSelect(option.id);
           }
         }}
         className={`bg-background p-2 h-full gap-2 border w-full rounded-lg flex flex-col items-start justify-between text-left transition-colors ${
@@ -130,7 +165,10 @@ const SortShowdown = () => {
         </div>
 
         <div className="h-16 w-full">
-          <SortingAnimation algorithm={option.id} paused={!roundDone} />
+          <SortingAnimation
+            algorithm={option.id}
+            paused={!round.isRoundComplete}
+          />
         </div>
 
         <p className="font-mono text-xs text-text/40">{option.complexity}</p>
@@ -138,39 +176,11 @@ const SortShowdown = () => {
     );
   });
 
-  React.useEffect(() => {
-    const patchBet = async () => {
-      if (!selectedAlgorithmDetails) return;
-
-      bet.handleBetLocked(true);
-
-      const body = {
-        payout: bet.selectedStake * selectedAlgorithmDetails?.multiplier,
-      };
-
-      try {
-        const response = await fetch(`/api/bet`, {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(body),
-        });
-
-        const resolve = await response.json();
-
-        console.log(resolve);
-      } catch (error) {
-        console.log(error);
-      } finally {
-        bet.handleBetLocked(false);
-      }
-    };
-
-    if (round.minutes <= 0 && round.seconds <= 0) {
-      patchBet();
-    }
-  }, [round.id, round.minutes, round.seconds, selectedAlgorithmDetails, bet]);
+  const canLockBet =
+    !round.isRoundComplete &&
+    !bet.betLocked &&
+    !isLockingBet &&
+    round.id !== "";
 
   return (
     <div className="flex flex-col items-start justify-between gap-8 p-4 w-full h-auto">
@@ -214,10 +224,7 @@ const SortShowdown = () => {
         <div className="w-full p-4 rounded-lg border border-text/10 bg-surface col-span-1 flex flex-col gap-4">
           <div className="bg-background p-2 rounded-md text-text font-mono w-full">
             <p className="text-center">
-              {`0${round.minutes < 0 ? 0 : round.minutes}`} :{" "}
-              {round.seconds < 10
-                ? `0${round.seconds < 0 ? 0 : round.seconds}`
-                : round.seconds}
+              {formatRoundTime(round.minutes, round.seconds)}
             </p>
           </div>
 
@@ -282,10 +289,14 @@ const SortShowdown = () => {
               </div>
             ) : (
               <button
-                onClick={handleLockInbet}
-                className="w-full p-2.5 rounded-lg bg-primary font-body text-background text-xs font-bold"
+                type="button"
+                onClick={handleLockInBet}
+                disabled={!canLockBet}
+                className={`w-full p-2.5 rounded-lg bg-primary font-body text-background text-xs font-bold ${
+                  canLockBet ? "" : "opacity-50"
+                }`}
               >
-                Lock In
+                {isLockingBet ? "Locking..." : "Lock In"}
               </button>
             ))}
         </div>

@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Sora } from "next/font/google";
 import "./globals.css";
-import { RoundProvider } from "./src/contexts/RoundProvider";
-import { BetProvider } from "./src/contexts/BetProvider";
 
 const headerFont = Sora({
   variable: "--font-header",

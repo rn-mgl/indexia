@@ -5,15 +5,10 @@ import {
 } from "@/app/src/interfaces/api.interface";
 import ApiError from "@/app/src/libs/api.lib";
 import { extractApiError } from "@/app/src/utils/api.util";
-import { getSessionCookie } from "better-auth/cookies";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
   try {
-    const session = getSessionCookie(req);
-
-    console.log(session);
-
     const body = await req.json();
 
     const url = env.SERVER_URL;
@@ -49,8 +44,6 @@ export async function POST(req: NextRequest) {
 
 export async function GET(req: NextRequest) {
   try {
-    const session = getSessionCookie(req);
-
     const cookie = req.headers.get("cookie") ?? "";
 
     const url = env.SERVER_URL;

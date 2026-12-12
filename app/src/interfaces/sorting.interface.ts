@@ -20,6 +20,13 @@ export type SortingAlgorithmId =
   | "selection_sort"
   | "bubble_sort";
 
+export interface SortingAlgorithmOption {
+  id: SortingAlgorithmId;
+  label: string;
+  complexity: string;
+  multiplier: number;
+}
+
 export interface SortingAnimationProps {
   algorithm: SortingAlgorithmId;
   initialValues?: readonly number[];

@@ -1,13 +1,8 @@
 import React from "react";
-import { RoundProvider } from "../src/contexts/RoundProvider";
-import { BetProvider } from "../src/contexts/BetProvider";
+import { GameProvider } from "@/contexts/GameProvider";
 
-const RootLayout = ({ children }: { children: React.ReactNode }) => {
-  return (
-    <RoundProvider>
-      <BetProvider>{children}</BetProvider>
-    </RoundProvider>
-  );
+const RootLayout = (props: React.PropsWithChildren) => {
+  return <GameProvider>{props.children}</GameProvider>;
 };
 
 export default RootLayout;

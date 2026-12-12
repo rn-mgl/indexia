@@ -23,7 +23,10 @@
       "@/src/*": ["./app/src/*"],
       "@/libs/*": ["./app/src/libs/*"],
       "@/components/*": ["./app/src/components/*"],
+      "@/contexts/*": ["./app/src/contexts/*"],
       "@/features/*": ["./app/src/features/*"],
+      "@/interfaces/*": ["./app/src/interfaces/*"],
+      "@/utils/*": ["./app/src/utils/*"],
       "@/configs/*": ["./app/src/configs/*"]
     }
   },

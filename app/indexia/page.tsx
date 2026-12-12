@@ -1,5 +1,5 @@
 import SortShowdown from "@/features/indexia/SortShowdown";
-import Header from "../src/features/indexia/Header";
+import Header from "@/features/indexia/Header";
 
 const Page = async () => {
   return (

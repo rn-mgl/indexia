@@ -5,20 +5,17 @@ import {
 } from "@/app/src/interfaces/api.interface";
 import ApiError from "@/app/src/libs/api.lib";
 import { extractApiError } from "@/app/src/utils/api.util";
-import { getSessionCookie } from "better-auth/cookies";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function PATCH(
   req: NextRequest,
-  params: Promise<{ id?: string }>,
+  context: { params: Promise<{ id: string }> },
 ) {
   try {
-    const session = getSessionCookie(req);
-
     const cookie = req.headers.get("cookie") ?? "";
     const url = env.SERVER_URL;
 
-    const id = (await params).id;
+    const id = (await context.params).id;
 
     const body = await req.json();
 
@@ -50,12 +47,13 @@ export async function PATCH(
   }
 }
 
-export async function GET(req: NextRequest, params: Promise<{ id?: string }>) {
+export async function GET(
+  req: NextRequest,
+  context: { params: Promise<{ id: string }> },
+) {
   try {
-    const session = getSessionCookie(req);
-
     const cookie = req.headers.get("cookie") ?? "";
-    const id = (await params).id;
+    const id = (await context.params).id;
     const url = env.SERVER_URL;
 
     const response = await fetch(`${url}/bet/${id}`, {

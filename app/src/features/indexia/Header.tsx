@@ -1,9 +1,9 @@
 "use client";
 
 import React from "react";
-import Logo from "../../components/global/Logo";
+import Logo from "@/components/global/Logo";
 import { useRouter } from "next/navigation";
-import { LogoutApiResponse } from "../../interfaces/auth.interface";
+import { LogoutApiResponse } from "@/interfaces/auth.interface";
 
 const Header = () => {
   const router = useRouter();
