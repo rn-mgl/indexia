@@ -37,6 +37,6 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     const { message, status } = extractApiError(error);
 
-    return NextResponse.json({ success: false, data: { message } }, { status });
+    return NextResponse.json({ success: false, data: { message, status } }, { status });
   }
 }

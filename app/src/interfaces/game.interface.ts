@@ -1,4 +1,5 @@
 import type { BaseBet, StakeAmount } from "@/interfaces/bet.interface";
+import type { SortingJudgeResult } from "@/interfaces/judge.interface";
 import type { BaseRound } from "@/interfaces/round.interface";
 import type { SortingAlgorithmId } from "@/interfaces/sorting.interface";
 
@@ -27,6 +28,15 @@ export interface GameContextValue {
   bet: BetState;
   latestRoundId: string;
   isRoundLoading: boolean;
+  judgeResult: SortingJudgeResult | null;
+  isJudging: boolean;
+  judgeError: string;
+  retryJudge: () => void;
+  handleSettleRound: () => Promise<void>;
+  retrySettle: () => void;
+  isSettling: boolean;
+  isSettled: boolean;
+  settleError: string;
   handleSelect: (algorithmId: SortingAlgorithmId) => void;
   handleSelectedStake: (stake: StakeAmount) => void;
   handleBetPlaced: (bet: BaseBet) => void;

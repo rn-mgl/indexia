@@ -13,6 +13,7 @@ import {
 export default function SortingAnimation(props: SortingAnimationProps) {
   const algorithmId = props.algorithm;
   const initialValues = props.initialValues ?? START_VALUES;
+  const providedFrames = props.frames;
   const stepMs = props.stepMs ?? STEP_MS;
   const pauseMs = props.pauseMs ?? PAUSE_MS;
   const paused = props.paused ?? false;
@@ -28,10 +29,13 @@ export default function SortingAnimation(props: SortingAnimationProps) {
 
   const hasFinished = useRef(false);
 
-  const frames = useMemo(
-    () => sortAlgorithm(playback.inputValues),
-    [sortAlgorithm, playback.inputValues],
-  );
+  const frames = useMemo(() => {
+    if (providedFrames && providedFrames.length > 0) {
+      return providedFrames;
+    }
+
+    return sortAlgorithm(playback.inputValues);
+  }, [providedFrames, sortAlgorithm, playback.inputValues]);
 
   const frameIndex = Math.min(playback.frameIndex, frames.length - 1);
   const currentFrame = frames[frameIndex];
@@ -70,8 +74,13 @@ export default function SortingAnimation(props: SortingAnimationProps) {
   if (!currentFrame) return null;
 
   const valueCount = currentFrame.values.length;
+  const maxValue = Math.max(1, ...currentFrame.values);
+  const occurrences = new Map<number, number>();
 
   const bars = currentFrame.values.map((value, index) => {
+    const occurrence = occurrences.get(value) ?? 0;
+    occurrences.set(value, occurrence + 1);
+
     const isSettled = currentFrame.settledIndices.includes(index);
 
     const barColor = isSettled
@@ -84,22 +93,24 @@ export default function SortingAnimation(props: SortingAnimationProps) {
 
     return (
       <div
-        key={value} // key = the value, so React MOVES the bar and the transition slides it
-        className="absolute bottom-0 left-0 box-border px-px transition-transform ease-in-out w-full h-full"
+        key={`${value}-${occurrence}`}
+        className="absolute inset-y-0 left-0 box-border flex items-end px-px transition-transform ease-in-out"
         style={{
           width: `${100 / valueCount}%`,
-          height: `${(value / valueCount) * 100}%`,
           transform: `translateX(${index * 100}%)`,
           transitionDuration: `${stepMs}ms`,
         }}
       >
         <div
-          className={`h-full rounded-t-xs transition-colors ${barColor}`}
-          style={{ transitionDuration: `${stepMs}ms` }}
+          className={`w-full rounded-t-xs transition-colors ${barColor}`}
+          style={{
+            height: `${((value + 1) / (maxValue + 1)) * 100}%`,
+            transitionDuration: `${stepMs}ms`,
+          }}
         />
       </div>
     );
   });
 
-  return <div className="relative h-full w-full">{bars}</div>;
+  return <div className="relative w-full aspect-[3/1]">{bars}</div>;
 }

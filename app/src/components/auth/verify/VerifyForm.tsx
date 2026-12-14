@@ -26,7 +26,7 @@ const VerifyForm = (props: { token: string }) => {
         const resolve: VerifyApiResponse = await response.json();
 
         if (!resolve.success) {
-          throw new Error(resolve.data.error);
+          throw new Error(resolve.data.message);
         }
 
         setStatus("success");

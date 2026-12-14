@@ -44,7 +44,7 @@ const LoginForm = () => {
           router.push("/auth/sending");
         }
 
-        throw new Error(resolve.data.error);
+        throw new Error(resolve.data.message);
       }
 
       router.push("/indexia");

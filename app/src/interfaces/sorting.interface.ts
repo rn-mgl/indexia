@@ -30,6 +30,7 @@ export interface SortingAlgorithmOption {
 export interface SortingAnimationProps {
   algorithm: SortingAlgorithmId;
   initialValues?: readonly number[];
+  frames?: readonly SortFrame[];
   stepMs?: number;
   pauseMs?: number;
   paused?: boolean;

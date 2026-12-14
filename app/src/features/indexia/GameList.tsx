@@ -63,7 +63,7 @@ const GameList = () => {
       >
         <p className="font-header font-bold text-lg text-text">{game.name}</p>
 
-        <div className="h-28 w-full p-3 rounded-lg bg-background">
+        <div className="w-full p-3 rounded-lg bg-background">
           <GameGraphic gameId={game.id} />
         </div>
 

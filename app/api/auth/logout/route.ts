@@ -41,13 +41,12 @@ export async function POST(req: NextRequest) {
     const response = NextResponse.json(apiResponse, { status: 200 });
 
     for (const cookie of setCookies) {
-      console.log(cookie);
       response.headers.append("set-cookie", cookie);
     }
 
     return response;
   } catch (error) {
     const { message, status } = extractApiError(error);
-    return NextResponse.json({ success: false, data: { message } }, { status });
+    return NextResponse.json({ success: false, data: { message, status } }, { status });
   }
 }

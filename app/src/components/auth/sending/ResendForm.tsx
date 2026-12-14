@@ -35,7 +35,7 @@ const ResendForm = () => {
       const resolve: SendingApiResponse = await response.json();
 
       if (!resolve.success) {
-        throw new Error(resolve.data.error);
+        throw new Error(resolve.data.message);
       }
     } catch (error) {
       console.log(error);

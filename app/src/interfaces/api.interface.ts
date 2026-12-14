@@ -4,4 +4,4 @@ export type ServerResponse =
 
 export type ApiResponse<T> =
   | { success: true; data: T }
-  | { success: false; data: { error: string; status: number } };
+  | { success: false; data: { message: string; status: number } };

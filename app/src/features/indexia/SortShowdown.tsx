@@ -9,8 +9,6 @@ import { useGame } from "@/contexts/GameProvider";
 import type {
   PlaceBetApiResponse,
   PlaceBetPayload,
-  UpdateBetApiResponse,
-  UpdateBetPayload,
 } from "@/interfaces/bet.interface";
 import { formatRoundTime } from "@/utils/round.util";
 import { getSortingAlgorithmOption } from "@/utils/sorting.util";
@@ -32,17 +30,63 @@ const SortShowdownLoading = () => {
   );
 };
 
+const SortShowdownJudging = () => {
+  return (
+    <div className="fade-in flex flex-col items-start justify-start gap-8 p-4 w-full h-auto">
+      <div className="flex flex-col gap-4 w-full animate-pulse">
+        <div className="h-9 w-3/4 max-w-md rounded-lg bg-surface" />
+        <div className="h-4 w-full max-w-xl rounded bg-surface" />
+        <div className="h-5 w-48 rounded bg-surface" />
+      </div>
+
+      <div className="w-full rounded-xl border border-text/10 bg-surface flex flex-col items-center justify-center gap-3 p-8">
+        <span className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+        <p className="font-header text-text text-lg font-bold">
+          Judging the competition...
+        </p>
+        <p className="font-body text-sm text-text/50 text-center">
+          Timing every algorithm against the same round data.
+        </p>
+      </div>
+    </div>
+  );
+};
+
+const SortShowdownError = (props: {
+  message: string;
+  onRetry: () => void;
+}) => {
+  return (
+    <div className="fade-in flex flex-col items-center justify-center gap-4 p-8 w-full">
+      <p className="font-header text-text text-lg font-bold">
+        The judge could not finish.
+      </p>
+      <p className="font-body text-sm text-text/50 text-center">
+        {props.message}
+      </p>
+      <button
+        type="button"
+        onClick={props.onRetry}
+        className="p-2.5 rounded-lg bg-primary text-background font-body text-xs font-bold transition-colors hover:bg-primary/90"
+      >
+        Retry judging
+      </button>
+    </div>
+  );
+};
+
 const SortShowdown = () => {
   const game = useGame();
   const round = game.round;
   const bet = game.bet;
+  const judgeResult = game.judgeResult;
+  const handleSettleRound = game.handleSettleRound;
 
   const [isLockingBet, setIsLockingBet] = React.useState(false);
   const [animationState, setAnimationState] = React.useState({
     roundId: "",
     stopped: false,
   });
-  const patchedBetId = React.useRef("");
 
   const animationStopped =
     animationState.roundId === round.id ? animationState.stopped : false;
@@ -56,7 +100,8 @@ const SortShowdown = () => {
 
   const handleAnimationFinish = React.useCallback(() => {
     setAnimationState({ roundId: round.id, stopped: true });
-  }, [round.id]);
+    handleSettleRound();
+  }, [handleSettleRound, round.id]);
 
   const selectedAlgorithmDetails = getSortingAlgorithmOption(
     bet.selectedAlgorithm,
@@ -78,7 +123,6 @@ const SortShowdown = () => {
     try {
       const payload: PlaceBetPayload = {
         amount: bet.selectedStake,
-        payout: 0,
         prediction: selectedAlgorithmDetails.id,
         round_id: round.id,
       };
@@ -94,7 +138,7 @@ const SortShowdown = () => {
       const resolve: PlaceBetApiResponse = await response.json();
 
       if (!resolve.success) {
-        throw new Error(resolve.data.error);
+        throw new Error(resolve.data.message);
       }
 
       // Only lock the controls after the API confirms the bet.
@@ -106,56 +150,27 @@ const SortShowdown = () => {
     }
   };
 
-  // Temporary frontend payout calculation until the backend owns settlement.
-  React.useEffect(() => {
-    if (
-      !round.isRoundComplete ||
-      !bet.id ||
-      !bet.betLocked ||
-      !selectedAlgorithmDetails ||
-      patchedBetId.current === bet.id
-    ) {
-      return;
-    }
-
-    const patchBet = async () => {
-      patchedBetId.current = bet.id;
-
-      try {
-        const payload: UpdateBetPayload = {
-          payout: bet.selectedStake * selectedAlgorithmDetails.multiplier,
-        };
-
-        const response = await fetch(`/api/bet/${bet.id}`, {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(payload),
-        });
-
-        const resolve: UpdateBetApiResponse = await response.json();
-
-        if (!resolve.success) {
-          throw new Error(resolve.data.error);
-        }
-      } catch (error) {
-        console.log(error);
-      }
-    };
-
-    patchBet();
-  }, [
-    bet.betLocked,
-    bet.id,
-    bet.selectedStake,
-    round.isRoundComplete,
-    selectedAlgorithmDetails,
-  ]);
-
   if (game.isRoundLoading) {
     return <SortShowdownLoading />;
   }
+
+  if (game.isJudging) {
+    return <SortShowdownJudging />;
+  }
+
+  if (game.judgeError && !judgeResult) {
+    return (
+      <SortShowdownError message={game.judgeError} onRetry={game.retryJudge} />
+    );
+  }
+
+  const animationValues = judgeResult?.input.array ?? round.input_data.array;
+  const algorithmResults = new Map(
+    (judgeResult?.algorithms ?? []).map((result) => [
+      result.algorithm,
+      result,
+    ]),
+  );
 
   const mappedStakes = STAKE_AMOUNTS.map((stake) => {
     return (
@@ -175,6 +190,7 @@ const SortShowdown = () => {
 
   const algorithmCards = SORTING_ALGORITHM_OPTIONS.map((option) => {
     const isSelected = option.id === bet.selectedAlgorithm;
+    const algorithmResult = algorithmResults.get(option.id);
 
     return (
       <div
@@ -196,7 +212,7 @@ const SortShowdown = () => {
             game.handleSelect(option.id);
           }
         }}
-        className={`bg-background p-2 h-full gap-2 border w-full rounded-lg flex flex-col items-start justify-between text-left transition-all duration-200 ${
+        className={`bg-background p-2 gap-2 border w-full rounded-lg flex flex-col items-start justify-between text-left transition-all duration-200 ${
           isSelected
             ? "border-primary bg-primary/5 cursor-default"
             : "border-text/20 cursor-pointer"
@@ -210,10 +226,12 @@ const SortShowdown = () => {
           </p>
         </div>
 
-        <div className="h-16 w-full">
+        <div className="w-full">
           <SortingAnimation
             key={`${round.id}-${option.id}`}
             algorithm={option.id}
+            initialValues={animationValues}
+            frames={algorithmResult?.frames}
             paused={!round.isRoundComplete || animationStopped}
             loop={false}
             onFinish={handleAnimationFinish}
@@ -286,6 +304,22 @@ const SortShowdown = () => {
             </Link>
           )}
 
+          {judgeResult && game.settleError && (
+            <div className="fade-in w-full p-2 rounded-md border border-red-500/40 bg-red-500/10 flex flex-col gap-2">
+              <p className="font-body text-xs text-text/70">
+                Bets could not be settled. {game.settleError}
+              </p>
+              <button
+                type="button"
+                onClick={game.retrySettle}
+                disabled={game.isSettling}
+                className="p-2 rounded-md bg-primary text-background font-body text-xs font-bold disabled:opacity-50"
+              >
+                {game.isSettling ? "Retrying..." : "Retry settlement"}
+              </button>
+            </div>
+          )}
+
           {selectedAlgorithmDetails && (
             <div className="fade-in bg-background p-2 rounded-md border border-secondary flex flex-row items-center justify-between">
               <div className="">
@@ -334,7 +368,7 @@ const SortShowdown = () => {
                   Potential win
                 </p>
                 <p className="font-mono font-medium text-primary text-lg">
-                  +{bet.selectedStake * selectedAlgorithmDetails.multiplier}
+                  +{Math.round(bet.selectedStake * selectedAlgorithmDetails.multiplier)}
                 </p>
               </div>
             </div>

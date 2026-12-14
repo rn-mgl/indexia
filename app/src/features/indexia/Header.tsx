@@ -20,7 +20,7 @@ const Header = () => {
       const resolve: LogoutApiResponse = await response.json();
 
       if (!resolve.success) {
-        throw new Error(resolve.data.error);
+        throw new Error(resolve.data.message);
       }
 
       router.push("/");

@@ -41,7 +41,7 @@ export const fetchLatestRound = async (): Promise<BaseRound> => {
   const resolve: GetRoundApiResponse = await response.json();
 
   if (!resolve.success) {
-    throw new Error(resolve.data.error);
+    throw new Error(resolve.data.message);
   }
 
   return resolve.data.round;
@@ -59,7 +59,7 @@ export const fetchRoundById = async (id: string): Promise<BaseRound> => {
   const resolve: GetRoundApiResponse = await response.json();
 
   if (!resolve.success) {
-    throw new Error(resolve.data.error);
+    throw new Error(resolve.data.message);
   }
 
   return resolve.data.round;
