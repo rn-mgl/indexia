@@ -193,7 +193,8 @@ export const GameProvider = (
     settledRoundId.current = "";
     setSettleError("");
     setSettleRetryToken((token) => token + 1);
-  }, []);
+    handleSettleRound();
+  }, [handleSettleRound]);
 
   // Load the round selected from the game list.
   React.useEffect(() => {

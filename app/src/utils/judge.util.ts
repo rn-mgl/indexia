@@ -5,7 +5,9 @@ import type {
   SettleRoundApiResponse,
 } from "@/interfaces/judge.interface";
 
-export const judgeRound = async (roundId: string): Promise<JudgeRoundResult> => {
+export const judgeRound = async (
+  roundId: string,
+): Promise<JudgeRoundResult> => {
   const response = await fetch(`/api/judge/${roundId}`, {
     method: "POST",
     headers: {
