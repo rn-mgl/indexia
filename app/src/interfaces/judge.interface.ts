@@ -1,5 +1,6 @@
 import type { ApiResponse } from "@/interfaces/api.interface";
 import type { BaseBet } from "@/interfaces/bet.interface";
+import type { BaseUser } from "@/interfaces/user.interface";
 import type {
   SortFrame,
   SortingAlgorithmId,
@@ -37,10 +38,12 @@ export interface JudgeSettlementResult {
   multiplier: number;
   bet: BaseBet | null;
   settled_at: string;
+  user?: BaseUser | null;
 }
 
 export type JudgeRoundApiResponse = ApiResponse<{ judge: JudgeRoundResult }>;
 
 export type SettleRoundApiResponse = ApiResponse<{
   settlement: JudgeSettlementResult;
+  user?: BaseUser | null;
 }>;

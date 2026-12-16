@@ -4,9 +4,11 @@ import React from "react";
 import Logo from "@/components/global/Logo";
 import { useRouter } from "next/navigation";
 import { LogoutApiResponse } from "@/interfaces/auth.interface";
+import { useUser } from "@/contexts/UserProvider";
 
 const Header = () => {
   const router = useRouter();
+  const { displayedCredits, isLoading } = useUser();
 
   const logout = async () => {
     try {
@@ -58,7 +60,9 @@ const Header = () => {
               <p className="text-text/50 text-[0.6rem] tracking-widest">
                 CREDITS
               </p>
-              <p className="font-bold">1,006</p>
+              <p className="font-bold tabular-nums">
+                {isLoading ? "..." : displayedCredits.toLocaleString()}
+              </p>
             </div>
           </div>
         </div>

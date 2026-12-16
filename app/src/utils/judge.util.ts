@@ -1,9 +1,15 @@
 import type {
   JudgeRoundApiResponse,
   JudgeRoundResult,
-  JudgeSettlementResult,
   SettleRoundApiResponse,
+  JudgeSettlementResult,
 } from "@/interfaces/judge.interface";
+import type { BaseUser } from "@/interfaces/user.interface";
+
+export interface SettleRoundResponseData {
+  settlement: JudgeSettlementResult;
+  user?: BaseUser | null;
+}
 
 export const judgeRound = async (
   roundId: string,
@@ -26,7 +32,7 @@ export const judgeRound = async (
 
 export const settleRoundBets = async (
   roundId: string,
-): Promise<JudgeSettlementResult> => {
+): Promise<SettleRoundResponseData> => {
   const response = await fetch(`/api/judge/${roundId}/settle`, {
     method: "POST",
     headers: {
@@ -40,5 +46,5 @@ export const settleRoundBets = async (
     throw new Error(resolve.data.message);
   }
 
-  return resolve.data.settlement;
+  return resolve.data;
 };

@@ -6,6 +6,7 @@ import SortingAnimation from "@/components/sorting/SortingAnimation";
 import { STAKE_AMOUNTS } from "@/configs/bet.config";
 import { SORTING_ALGORITHM_OPTIONS } from "@/configs/sorting.config";
 import { useGame } from "@/contexts/GameProvider";
+import { useUser } from "@/contexts/UserProvider";
 import type {
   PlaceBetApiResponse,
   PlaceBetPayload,
@@ -77,6 +78,7 @@ const SortShowdownError = (props: {
 
 const SortShowdown = () => {
   const game = useGame();
+  const { adjustCredits, applyUser } = useUser();
   const round = game.round;
   const bet = game.bet;
   const judgeResult = game.judgeResult;
@@ -119,6 +121,7 @@ const SortShowdown = () => {
     }
 
     setIsLockingBet(true);
+    adjustCredits(-bet.selectedStake);
 
     try {
       const payload: PlaceBetPayload = {
@@ -141,10 +144,13 @@ const SortShowdown = () => {
         throw new Error(resolve.data.message);
       }
 
-      // Only lock the controls after the API confirms the bet.
       game.handleBetPlaced(resolve.data.bet);
+      if (resolve.data.user) {
+        applyUser(resolve.data.user);
+      }
     } catch (error) {
       console.log(error);
+      adjustCredits(bet.selectedStake);
     } finally {
       setIsLockingBet(false);
     }
@@ -172,6 +178,10 @@ const SortShowdown = () => {
     ]),
   );
 
+  const durations = (judgeResult?.algorithms ?? []).map((result) => result.duration_ms);
+  const minDurationMs = durations.length > 0 ? Math.min(...durations) : 0;
+  const maxDurationMs = durations.length > 0 ? Math.max(...durations) : 1;
+
   const mappedStakes = STAKE_AMOUNTS.map((stake) => {
     return (
       <button
@@ -191,6 +201,14 @@ const SortShowdown = () => {
   const algorithmCards = SORTING_ALGORITHM_OPTIONS.map((option) => {
     const isSelected = option.id === bet.selectedAlgorithm;
     const algorithmResult = algorithmResults.get(option.id);
+    const durationMs = algorithmResult
+      ? (() => {
+          const range = Math.max(maxDurationMs - minDurationMs, 0.001);
+          const normalized =
+            (algorithmResult.duration_ms - minDurationMs) / range;
+          return Math.round(1400 + normalized * 1000);
+        })()
+      : undefined;
 
     return (
       <div
@@ -232,6 +250,7 @@ const SortShowdown = () => {
             algorithm={option.id}
             initialValues={animationValues}
             frames={algorithmResult?.frames}
+            durationMs={durationMs}
             paused={!round.isRoundComplete || animationStopped}
             loop={false}
             onFinish={handleAnimationFinish}

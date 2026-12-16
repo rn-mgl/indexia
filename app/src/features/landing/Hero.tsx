@@ -7,13 +7,13 @@ const Hero = () => {
   const algorithmCards = SORTING_ALGORITHM_OPTIONS.map((option) => (
     <div
       key={option.id}
-      className="bg-background p-2 h-full gap-8 border-text/20 w-full border rounded-lg flex flex-row items-start justify-between"
+      className="bg-background p-2 gap-4 border-text/20 w-full border rounded-lg flex flex-row items-start justify-between"
     >
       <div className="flex flex-col text-nowrap w-32">
         <p className="font-header font-medium text-text">{option.label}</p>
       </div>
 
-      <SortingAnimation algorithm={option.id} />
+      <div className="w-full max-w-56"><SortingAnimation algorithm={option.id} /></div>
     </div>
   ));
 
@@ -68,7 +68,7 @@ const Hero = () => {
             </div>
 
             <p className="text-xs text-text/40 font-light">
-              1,000 free credits on signup · no real money, ever
+              200 free credits on signup · no real money, ever
             </p>
           </div>
 

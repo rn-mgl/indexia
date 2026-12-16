@@ -3,6 +3,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { GameContext } from "@/contexts/GameContext";
+import { useUser } from "@/contexts/UserProvider";
 import {
   JUDGE_DEBOUNCE_MS,
   LATEST_ROUND_DELAY_MS,
@@ -61,6 +62,7 @@ export const GameProvider = (
   props: React.PropsWithChildren<{ roundId: string }>,
 ) => {
   const router = useRouter();
+  const { applyUser, animateCreditsTo } = useUser();
 
   const [round, setRound] = React.useState<BaseRound>(INITIAL_ROUND);
   const [latestRoundId, setLatestRoundId] = React.useState("");
@@ -96,7 +98,6 @@ export const GameProvider = (
   const applyRound = React.useCallback((nextRound: BaseRound) => {
     setRound(nextRound);
 
-    // A new round starts with a fresh selection.
     if (previousRoundId.current === nextRound.id) return;
 
     previousRoundId.current = nextRound.id;
@@ -139,13 +140,12 @@ export const GameProvider = (
     [betLocked, isRoundComplete],
   );
 
-  // Lock the controls only after the API confirms the bet exists.
   const handleBetPlaced = React.useCallback((placedBet: BaseBet) => {
     setBet(placedBet);
     setSelectedAlgorithm(
       isSortingAlgorithmId(placedBet.prediction) ? placedBet.prediction : null,
     );
-    setSelectedStake(placedBet.amount);
+    setSelectedStake(placedBet.amount as StakeAmount);
     setBetLocked(true);
   }, []);
 
@@ -163,17 +163,22 @@ export const GameProvider = (
     setIsSettling(true);
 
     try {
-      const settlement = await settleRoundBets(round.id);
+      const data = await settleRoundBets(round.id);
 
-      if (settlement.bet) {
-        setBet(settlement.bet);
+      if (data.settlement.bet) {
+        setBet(data.settlement.bet);
+      }
+
+      if (data.user) {
+        applyUser(data.user);
+        animateCreditsTo(data.user.credits);
       }
 
       setJudgeState((previous) => ({
         ...previous,
         status: previous.status === "error" ? "ready" : previous.status,
         result: judgeResult
-          ? { ...judgeResult, settled_at: settlement.settled_at }
+          ? { ...judgeResult, settled_at: data.settlement.settled_at }
           : null,
         error: "",
       }));
@@ -187,7 +192,7 @@ export const GameProvider = (
     } finally {
       setIsSettling(false);
     }
-  }, [judgeResult, round.id]);
+  }, [animateCreditsTo, applyUser, judgeResult, round.id]);
 
   const retrySettle = React.useCallback(() => {
     settledRoundId.current = "";
@@ -196,7 +201,6 @@ export const GameProvider = (
     handleSettleRound();
   }, [handleSettleRound]);
 
-  // Load the round selected from the game list.
   React.useEffect(() => {
     if (!props.roundId) return;
 
@@ -224,7 +228,6 @@ export const GameProvider = (
     };
   }, [applyRound, props.roundId, router]);
 
-  // Run the backend judge after a short debounce once the round timer finishes.
   React.useEffect(() => {
     if (
       !isRoundComplete ||
@@ -269,24 +272,13 @@ export const GameProvider = (
       ignore = true;
       clearTimeout(timeoutId);
     };
-  }, [
-    isRoundComplete,
-    judgeResult,
-    judgeState.status,
-    props.roundId,
-    round.id,
-  ]);
+  }, [isRoundComplete, judgeResult, judgeState.status, props.roundId, round.id]);
 
-  // Recover settlement when a judged round is opened without an active replay.
   React.useEffect(() => {
-    if (
-      !round.id ||
-      round.id !== props.roundId ||
-      !judgeResult ||
-      isRoundSettled
-    ) {
+    if (!round.id || round.id !== props.roundId || !judgeResult || isRoundSettled) {
       return;
     }
+    if (judgeState.status !== "ready" && settleRetryToken === 0) return;
 
     const timeoutId = setTimeout(() => handleSettleRound(), 0);
 
@@ -295,12 +287,12 @@ export const GameProvider = (
     handleSettleRound,
     isRoundSettled,
     judgeResult,
+    judgeState.status,
     props.roundId,
     round.id,
     settleRetryToken,
   ]);
 
-  // Once the timer finishes, check for the next round for the link only.
   React.useEffect(() => {
     if (!props.roundId || !isRoundComplete) return;
 
@@ -322,7 +314,6 @@ export const GameProvider = (
     };
   }, [isRoundComplete, props.roundId, round.id]);
 
-  // Derive the countdown from the round's creation timestamp.
   React.useEffect(() => {
     if (!round.created_at) return;
 
@@ -346,7 +337,6 @@ export const GameProvider = (
     };
   }, [round.created_at]);
 
-  // Restore an existing bet for the current round.
   React.useEffect(() => {
     if (bet.id !== "" || round.id === "") return;
 

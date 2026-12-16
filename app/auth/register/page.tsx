@@ -18,7 +18,7 @@ const Register = async () => {
           <div className="flex flex-col gap-4 w-full">
             <p className="text-text font-bold text-3xl t:text-4xl l-s:text-5xl font-header">
               Start with <br />{" "}
-              <span className="text-primary">1,000 free credits.</span>
+              <span className="text-primary">200 free credits.</span>
             </p>
 
             <div className="w-full flex flex-col items-start gap-2">

@@ -1,9 +1,10 @@
 export interface BaseUser {
   id: string;
   name: string;
-  emailVerified: string;
-  image: string;
+  email: string;
+  emailVerified: boolean;
+  image: string | null;
   createdAt: string;
   updatedAt: string;
-  credit: number;
+  credits: number;
 }

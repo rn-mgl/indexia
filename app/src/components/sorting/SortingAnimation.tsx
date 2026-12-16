@@ -14,7 +14,6 @@ export default function SortingAnimation(props: SortingAnimationProps) {
   const algorithmId = props.algorithm;
   const initialValues = props.initialValues ?? START_VALUES;
   const providedFrames = props.frames;
-  const stepMs = props.stepMs ?? STEP_MS;
   const pauseMs = props.pauseMs ?? PAUSE_MS;
   const paused = props.paused ?? false;
   const loop = props.loop ?? true;
@@ -37,10 +36,14 @@ export default function SortingAnimation(props: SortingAnimationProps) {
     return sortAlgorithm(playback.inputValues);
   }, [providedFrames, sortAlgorithm, playback.inputValues]);
 
+  const frameCount = Math.max(frames.length, 1);
+  const stepMs = props.durationMs
+    ? Math.max(8, Math.round(props.durationMs / frameCount))
+    : (props.stepMs ?? STEP_MS);
+
   const frameIndex = Math.min(playback.frameIndex, frames.length - 1);
   const currentFrame = frames[frameIndex];
 
-  // Auto-play: next frame every stepMs; at the end, wait, reshuffle, start again.
   useEffect(() => {
     if (paused) return;
 
@@ -51,7 +54,6 @@ export default function SortingAnimation(props: SortingAnimationProps) {
 
       hasFinished.current = true;
       onFinish?.();
-
       return;
     }
 
