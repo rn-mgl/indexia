@@ -1,3 +1,5 @@
+"use client";
+
 import Header from "@/features/indexia/Header";
 import SortShowdown from "@/features/indexia/SortShowdown";
 

@@ -21,6 +21,7 @@ export interface BaseRound {
   results: SortingJudgeResult | null;
   status: RoundStatus;
   winner: SortingAlgorithmId | null;
+  round_number: number;
 }
 
 export type GetRoundApiResponse = ApiResponse<{ round: BaseRound }>;

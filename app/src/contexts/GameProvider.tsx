@@ -20,6 +20,7 @@ import { BaseRound } from "@/interfaces/round.interface";
 import { SortingAlgorithmId } from "@/interfaces/sorting.interface";
 import { judgeRound, settleRoundBets } from "@/utils/judge.util";
 import { fetchLatestRound, fetchRoundById } from "@/utils/round.util";
+import { fetchStreak } from "@/utils/streak.util";
 import { isSortingAlgorithmId } from "@/utils/sorting.util";
 
 interface JudgeState {
@@ -40,6 +41,7 @@ const INITIAL_ROUND: BaseRound = {
   results: null,
   status: "pending",
   winner: null,
+  round_number: 0,
 };
 
 const INITIAL_BET: BaseBet = {
@@ -59,7 +61,7 @@ const INITIAL_JUDGE_STATE: JudgeState = {
 };
 
 export const GameProvider = (
-  props: React.PropsWithChildren<{ roundId: string }>,
+  props: React.PropsWithChildren<{ gameType: string; roundId: string }>,
 ) => {
   const router = useRouter();
   const { applyUser, animateCreditsTo } = useUser();
@@ -80,7 +82,7 @@ export const GameProvider = (
   const [isSettling, setIsSettling] = React.useState(false);
   const [isSettled, setIsSettled] = React.useState(false);
   const [settleError, setSettleError] = React.useState("");
-  const [settleRetryToken, setSettleRetryToken] = React.useState(0);
+  const [streak, setStreak] = React.useState(0);
 
   const previousRoundId = React.useRef("");
   const settledRoundId = React.useRef("");
@@ -88,7 +90,6 @@ export const GameProvider = (
   const isRoundLoading = props.roundId !== "" && round.id !== props.roundId;
   const judgeResult = judgeState.result ?? round.results;
   const judgeError = judgeResult ? "" : judgeState.error;
-  const isRoundSettled = Boolean(judgeResult?.settled_at);
   const isJudging =
     isRoundComplete &&
     round.id !== "" &&
@@ -118,7 +119,6 @@ export const GameProvider = (
     setIsSettling(false);
     setIsSettled(false);
     setSettleError("");
-    setSettleRetryToken(0);
     settledRoundId.current = "";
   }, []);
 
@@ -174,6 +174,12 @@ export const GameProvider = (
         animateCreditsTo(data.user.credits);
       }
 
+      const nextStreak = await fetchStreak(round.game_type).catch((error) => {
+        console.log(error);
+        return null;
+      });
+      if (nextStreak !== null) setStreak(nextStreak);
+
       setJudgeState((previous) => ({
         ...previous,
         status: previous.status === "error" ? "ready" : previous.status,
@@ -192,12 +198,11 @@ export const GameProvider = (
     } finally {
       setIsSettling(false);
     }
-  }, [animateCreditsTo, applyUser, judgeResult, round.id]);
+  }, [animateCreditsTo, applyUser, judgeResult, round.game_type, round.id]);
 
   const retrySettle = React.useCallback(() => {
     settledRoundId.current = "";
     setSettleError("");
-    setSettleRetryToken((token) => token + 1);
     handleSettleRound();
   }, [handleSettleRound]);
 
@@ -227,6 +232,25 @@ export const GameProvider = (
       ignore = true;
     };
   }, [applyRound, props.roundId, router]);
+
+  React.useEffect(() => {
+    const gameType = round.game_type || props.gameType;
+    if (!gameType) return;
+
+    let ignore = false;
+
+    fetchStreak(gameType)
+      .then((nextStreak) => {
+        if (!ignore) setStreak(nextStreak);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [props.gameType, round.game_type]);
 
   React.useEffect(() => {
     if (
@@ -274,24 +298,6 @@ export const GameProvider = (
     };
   }, [isRoundComplete, judgeResult, judgeState.status, props.roundId, round.id]);
 
-  React.useEffect(() => {
-    if (!round.id || round.id !== props.roundId || !judgeResult || isRoundSettled) {
-      return;
-    }
-    if (judgeState.status !== "ready" && settleRetryToken === 0) return;
-
-    const timeoutId = setTimeout(() => handleSettleRound(), 0);
-
-    return () => clearTimeout(timeoutId);
-  }, [
-    handleSettleRound,
-    isRoundSettled,
-    judgeResult,
-    judgeState.status,
-    props.roundId,
-    round.id,
-    settleRetryToken,
-  ]);
 
   React.useEffect(() => {
     if (!props.roundId || !isRoundComplete) return;
@@ -399,6 +405,7 @@ export const GameProvider = (
         handleSelect,
         handleSelectedStake,
         handleBetPlaced,
+        streak,
       }}
     >
       {props.children}

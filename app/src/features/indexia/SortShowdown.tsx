@@ -53,10 +53,7 @@ const SortShowdownJudging = () => {
   );
 };
 
-const SortShowdownError = (props: {
-  message: string;
-  onRetry: () => void;
-}) => {
+const SortShowdownError = (props: { message: string; onRetry: () => void }) => {
   return (
     <div className="fade-in flex flex-col items-center justify-center gap-4 p-8 w-full">
       <p className="font-header text-text text-lg font-bold">
@@ -85,13 +82,13 @@ const SortShowdown = () => {
   const handleSettleRound = game.handleSettleRound;
 
   const [isLockingBet, setIsLockingBet] = React.useState(false);
-  const [animationState, setAnimationState] = React.useState({
+  const [finished, setFinished] = React.useState<{
+    roundId: string;
+    ids: string[];
+  }>({
     roundId: "",
-    stopped: false,
+    ids: [],
   });
-
-  const animationStopped =
-    animationState.roundId === round.id ? animationState.stopped : false;
 
   const hasNewRound =
     round.id !== "" &&
@@ -100,10 +97,22 @@ const SortShowdown = () => {
 
   const isSelectionDisabled = bet.betLocked || round.isRoundComplete;
 
-  const handleAnimationFinish = React.useCallback(() => {
-    setAnimationState({ roundId: round.id, stopped: true });
-    handleSettleRound();
-  }, [handleSettleRound, round.id]);
+  const finishedIds = finished.roundId === round.id ? finished.ids : [];
+
+  const handleAnimationFinish = React.useCallback(
+    (algorithmId: string) => {
+      setFinished((previous) => {
+        const ids = previous.roundId === round.id ? previous.ids : [];
+        if (ids.includes(algorithmId))
+          return previous.roundId === round.id
+            ? previous
+            : { roundId: round.id, ids };
+        return { roundId: round.id, ids: [...ids, algorithmId] };
+      });
+      handleSettleRound();
+    },
+    [handleSettleRound, round.id],
+  );
 
   const selectedAlgorithmDetails = getSortingAlgorithmOption(
     bet.selectedAlgorithm,
@@ -172,13 +181,12 @@ const SortShowdown = () => {
 
   const animationValues = judgeResult?.input.array ?? round.input_data.array;
   const algorithmResults = new Map(
-    (judgeResult?.algorithms ?? []).map((result) => [
-      result.algorithm,
-      result,
-    ]),
+    (judgeResult?.algorithms ?? []).map((result) => [result.algorithm, result]),
   );
 
-  const durations = (judgeResult?.algorithms ?? []).map((result) => result.duration_ms);
+  const durations = (judgeResult?.algorithms ?? []).map(
+    (result) => result.duration_ms,
+  );
   const minDurationMs = durations.length > 0 ? Math.min(...durations) : 0;
   const maxDurationMs = durations.length > 0 ? Math.max(...durations) : 1;
 
@@ -198,8 +206,14 @@ const SortShowdown = () => {
     );
   });
 
+  const winnerOption = judgeResult
+    ? getSortingAlgorithmOption(judgeResult.winner)
+    : null;
+
   const algorithmCards = SORTING_ALGORITHM_OPTIONS.map((option) => {
     const isSelected = option.id === bet.selectedAlgorithm;
+    const isWinner = judgeResult?.winner === option.id;
+    const isWinnerRevealed = isWinner && finishedIds.includes(option.id);
     const algorithmResult = algorithmResults.get(option.id);
     const durationMs = algorithmResult
       ? (() => {
@@ -230,14 +244,24 @@ const SortShowdown = () => {
             game.handleSelect(option.id);
           }
         }}
-        className={`bg-background p-2 gap-2 border w-full rounded-lg flex flex-col items-start justify-between text-left transition-all duration-200 ${
-          isSelected
-            ? "border-primary bg-primary/5 cursor-default"
-            : "border-text/20 cursor-pointer"
+        className={`relative bg-background p-2 gap-2 border w-full rounded-lg flex flex-col items-start justify-between text-left transition-all duration-200 ${
+          isWinnerRevealed
+            ? "border-accent bg-accent/10"
+            : isSelected
+              ? "border-primary bg-primary/5 cursor-default"
+              : "border-text/20 cursor-pointer"
         } ${isSelectionDisabled ? "cursor-default opacity-50" : ""}`}
       >
-        <div className="flex flex-row items-center justify-between text-nowrap w-full">
-          <p className="font-header font-medium text-text ">{option.label}</p>
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 rounded-lg border-2 border-accent ${isWinnerRevealed ? "animate-pulse" : "invisible"}`}
+        />
+        <div className="flex flex-row items-center justify-between gap-2 text-nowrap w-full">
+          <p
+            className={`font-header font-medium ${isWinnerRevealed ? "text-accent" : "text-text"}`}
+          >
+            {option.label}
+          </p>
 
           <p className="p-1 rounded-md bg-accent/20 font-mono text-accent">
             {option.multiplier}×
@@ -251,9 +275,10 @@ const SortShowdown = () => {
             initialValues={animationValues}
             frames={algorithmResult?.frames}
             durationMs={durationMs}
-            paused={!round.isRoundComplete || animationStopped}
+            paused={!round.isRoundComplete}
             loop={false}
-            onFinish={handleAnimationFinish}
+            onFinish={() => handleAnimationFinish(option.id)}
+            doneColorClassName={isWinner ? "bg-accent" : "bg-[#A3FF12]"}
           />
         </div>
 
@@ -292,13 +317,22 @@ const SortShowdown = () => {
       <div className="grid grid-cols-1 gap-4 w-full t:grid-cols-3">
         <div className="w-full flex bg-surface p-4 rounded-xl border border-text/10 h-auto flex-col items-start justify-between gap-4 text-xs col-span-2">
           <div className="flex flex-col items-start justify-between gap-4 t:flex-row w-full">
-            <div>
-              <p className="font-header text-text text-lg font-bold">
-                Round #N · Sort Showdown
-              </p>
-              <p className="font-body text-text/40">
-                24 random elements · winner = first to a fully sorted array
-              </p>
+            <div className="flex w-full flex-row items-start justify-between gap-4">
+              <div>
+                <p className="font-header text-text text-lg font-bold">
+                  Round #{round.round_number || "—"} · Sort Showdown
+                </p>
+                <p className="font-body text-text/40">
+                  {judgeResult
+                    ? `Winner: ${winnerOption?.label ?? judgeResult.winner}`
+                    : `${round.input_data.array.length || 24} random elements · winner = first to a fully sorted array`}
+                </p>
+              </div>
+
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-text/10 bg-background px-2 py-1 font-mono text-[0.65rem] text-text/70 whitespace-nowrap">
+                <span aria-hidden="true">🔥</span>
+                <span>{game.streak} streak</span>
+              </span>
             </div>
           </div>
 
@@ -387,7 +421,10 @@ const SortShowdown = () => {
                   Potential win
                 </p>
                 <p className="font-mono font-medium text-primary text-lg">
-                  +{Math.round(bet.selectedStake * selectedAlgorithmDetails.multiplier)}
+                  +
+                  {Math.round(
+                    bet.selectedStake * selectedAlgorithmDetails.multiplier,
+                  )}
                 </p>
               </div>
             </div>

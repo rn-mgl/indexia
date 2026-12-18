@@ -40,4 +40,5 @@ export interface GameContextValue {
   handleSelect: (algorithmId: SortingAlgorithmId) => void;
   handleSelectedStake: (stake: StakeAmount) => void;
   handleBetPlaced: (bet: BaseBet) => void;
+  streak: number;
 }

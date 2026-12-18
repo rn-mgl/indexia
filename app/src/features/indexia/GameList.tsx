@@ -6,6 +6,7 @@ import SortingAnimation from "@/components/sorting/SortingAnimation";
 import { GAMES } from "@/configs/game.config";
 import Header from "@/features/indexia/Header";
 import { fetchLatestRound, isRoundInCurrentWindow } from "@/utils/round.util";
+import { fetchStreak } from "@/utils/streak.util";
 
 const GameGraphic = (props: { gameId: string }) => {
   if (props.gameId === "sorting_showdown") {
@@ -21,8 +22,36 @@ const GameList = () => {
   const [isNavigating, startTransition] = React.useTransition();
   const [enteringGameId, setEnteringGameId] = React.useState("");
   const [error, setError] = React.useState("");
+  const [streaks, setStreaks] = React.useState<Record<string, number>>({});
 
   const isBusy = enteringGameId !== "" || isNavigating;
+
+  React.useEffect(() => {
+    let ignore = false;
+
+    const loadStreaks = async () => {
+      const entries = await Promise.all(
+        GAMES.map(async (game) => {
+          try {
+            return [game.id, await fetchStreak(game.id)] as const;
+          } catch (error) {
+            console.log(error);
+            return [game.id, 0] as const;
+          }
+        }),
+      );
+
+      if (ignore) return;
+
+      setStreaks(Object.fromEntries(entries));
+    };
+
+    loadStreaks();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   const handleEnterGame = async (gameId: string) => {
     if (isBusy) return;
@@ -51,6 +80,7 @@ const GameList = () => {
 
   const gameCards = GAMES.map((game) => {
     const isEntering = enteringGameId === game.id;
+    const streak = streaks[game.id] ?? 0;
 
     return (
       <button
@@ -61,7 +91,14 @@ const GameList = () => {
         aria-busy={isEntering}
         className="w-full text-left bg-surface border border-text/10 rounded-xl p-4 flex flex-col gap-4 transition-all duration-200 hover:border-primary/50 hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0"
       >
-        <p className="font-header font-bold text-lg text-text">{game.name}</p>
+        <div className="flex flex-row items-start justify-between gap-3">
+          <p className="font-header font-bold text-lg text-text">{game.name}</p>
+
+          <span className="inline-flex items-center gap-1 rounded-full border border-text/10 bg-background px-2 py-1 font-mono text-[0.65rem] text-text/70 whitespace-nowrap">
+            <span aria-hidden="true">🔥</span>
+            <span>{streak} streak</span>
+          </span>
+        </div>
 
         <div className="w-full p-3 rounded-lg bg-background">
           <GameGraphic gameId={game.id} />

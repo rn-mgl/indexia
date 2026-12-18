@@ -18,6 +18,7 @@ export default function SortingAnimation(props: SortingAnimationProps) {
   const paused = props.paused ?? false;
   const loop = props.loop ?? true;
   const onFinish = props.onFinish;
+  const doneColorClassName = props.doneColorClassName ?? "bg-[#A3FF12]";
 
   const sortAlgorithm = sortingAlgorithms[algorithmId];
 
@@ -43,6 +44,11 @@ export default function SortingAnimation(props: SortingAnimationProps) {
 
   const frameIndex = Math.min(playback.frameIndex, frames.length - 1);
   const currentFrame = frames[frameIndex];
+  const isDone = frameIndex >= frames.length - 1;
+
+  useEffect(() => {
+    hasFinished.current = false;
+  }, [algorithmId, providedFrames, playback.inputValues]);
 
   useEffect(() => {
     if (paused) return;
@@ -59,14 +65,18 @@ export default function SortingAnimation(props: SortingAnimationProps) {
 
     const timeoutId = setTimeout(
       () =>
-        setPlayback((previousPlayback) =>
-          isFinished
-            ? {
-                inputValues: shuffleValues(previousPlayback.inputValues),
-                frameIndex: 0,
-              }
-            : { ...previousPlayback, frameIndex: frameIndex + 1 },
-        ),
+        setPlayback((previousPlayback) => {
+          const nextIndex = Math.min(previousPlayback.frameIndex, frames.length - 1);
+
+          if (nextIndex >= frames.length - 1) {
+            return {
+              inputValues: shuffleValues(previousPlayback.inputValues),
+              frameIndex: 0,
+            };
+          }
+
+          return { ...previousPlayback, frameIndex: nextIndex + 1 };
+        }),
       isFinished ? pauseMs : stepMs,
     );
 
@@ -84,9 +94,10 @@ export default function SortingAnimation(props: SortingAnimationProps) {
     occurrences.set(value, occurrence + 1);
 
     const isSettled = currentFrame.settledIndices.includes(index);
+    const settledColor = !loop && isDone ? doneColorClassName : "bg-[#A3FF12]";
 
     const barColor = isSettled
-      ? "bg-[#A3FF12]"
+      ? settledColor
       : currentFrame.activeIndices.includes(index)
         ? "bg-[#00D9F5]"
         : index === currentFrame.pivotIndex

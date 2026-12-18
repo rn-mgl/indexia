@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { LogoutApiResponse } from "@/interfaces/auth.interface";
 import { useUser } from "@/contexts/UserProvider";
 
-const Header = () => {
+const Header = (props: { streak?: number }) => {
   const router = useRouter();
   const { displayedCredits, isLoading } = useUser();
 
@@ -42,16 +42,18 @@ const Header = () => {
       </div>
       <div className="w-full flex flex-col items-start justify-between text-sm p-4 l-s:text-base gap-4">
         <div className="flex flex-row items-center justify-between gap-4 font-body l-s:text-sm">
-          <div className="p-2 rounded-lg border-text/10 border bg-surface text-white flex flex-row gap-2 items-center">
-            <p>🔥</p>
+          {typeof props.streak === "number" && (
+            <div className="p-2 rounded-lg border-text/10 border bg-surface text-white flex flex-row gap-2 items-center">
+              <p>🔥</p>
 
-            <div className="font-body leading-4">
-              <p className="text-text/50 text-[0.6rem] tracking-widest">
-                STREAK
-              </p>
-              <p className="font-bold">4</p>
+              <div className="font-body leading-4">
+                <p className="text-text/50 text-[0.6rem] tracking-widest">
+                  STREAK
+                </p>
+                <p className="font-bold tabular-nums">{props.streak}</p>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="p-2 rounded-lg border-text/10 border bg-surface text-white flex flex-row gap-2 items-center">
             <p>🪙</p>

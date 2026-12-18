@@ -37,4 +37,5 @@ export interface SortingAnimationProps {
   paused?: boolean;
   loop?: boolean;
   onFinish?: () => void;
+  doneColorClassName?: string;
 }
