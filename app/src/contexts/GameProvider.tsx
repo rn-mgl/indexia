@@ -15,17 +15,15 @@ import {
   GetBetApiResponse,
   StakeAmount,
 } from "@/interfaces/bet.interface";
-import type { SortingJudgeResult } from "@/interfaces/judge.interface";
+import type { JudgeResult } from "@/interfaces/judge.interface";
 import { BaseRound } from "@/interfaces/round.interface";
-import { SortingAlgorithmId } from "@/interfaces/sorting.interface";
 import { judgeRound, settleRoundBets } from "@/utils/judge.util";
 import { fetchLatestRound, fetchRoundById } from "@/utils/round.util";
 import { fetchStreak } from "@/utils/streak.util";
-import { isSortingAlgorithmId } from "@/utils/sorting.util";
 
 interface JudgeState {
   status: "idle" | "ready" | "error";
-  result: SortingJudgeResult | null;
+  result: JudgeResult | null;
   error: string;
 }
 
@@ -75,7 +73,7 @@ export const GameProvider = (
   const [bet, setBet] = React.useState<BaseBet>(INITIAL_BET);
   const [betLocked, setBetLocked] = React.useState(false);
   const [selectedAlgorithm, setSelectedAlgorithm] =
-    React.useState<SortingAlgorithmId | null>(null);
+    React.useState<string | null>(null);
   const [selectedStake, setSelectedStake] = React.useState<StakeAmount>(50);
   const [judgeState, setJudgeState] =
     React.useState<JudgeState>(INITIAL_JUDGE_STATE);
@@ -123,7 +121,7 @@ export const GameProvider = (
   }, []);
 
   const handleSelect = React.useCallback(
-    (algorithmId: SortingAlgorithmId) => {
+    (algorithmId: string) => {
       if (betLocked || isRoundComplete) return;
 
       setSelectedAlgorithm(algorithmId);
@@ -142,9 +140,7 @@ export const GameProvider = (
 
   const handleBetPlaced = React.useCallback((placedBet: BaseBet) => {
     setBet(placedBet);
-    setSelectedAlgorithm(
-      isSortingAlgorithmId(placedBet.prediction) ? placedBet.prediction : null,
-    );
+    setSelectedAlgorithm(placedBet.prediction ?? null);
     setSelectedStake(placedBet.amount as StakeAmount);
     setBetLocked(true);
   }, []);
@@ -306,7 +302,7 @@ export const GameProvider = (
 
     const timeoutId = setTimeout(async () => {
       try {
-        const latestRound = await fetchLatestRound();
+        const latestRound = await fetchLatestRound(round.game_type || props.gameType);
 
         if (!ignore) setLatestRoundId(latestRound.id);
       } catch (error) {
@@ -318,7 +314,7 @@ export const GameProvider = (
       ignore = true;
       clearTimeout(timeoutId);
     };
-  }, [isRoundComplete, props.roundId, round.id]);
+  }, [isRoundComplete, props.gameType, props.roundId, round.game_type, round.id]);
 
   React.useEffect(() => {
     if (!round.created_at) return;

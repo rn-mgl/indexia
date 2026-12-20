@@ -1,8 +1,9 @@
 import type { ApiResponse } from "@/interfaces/api.interface";
 import type { BaseUser } from "@/interfaces/user.interface";
-import type { SortingAlgorithmId } from "@/interfaces/sorting.interface";
 
 export type StakeAmount = 25 | 50 | 75 | 100;
+
+export type BetPrediction = string;
 
 export interface BaseBet {
   amount: number;
@@ -10,7 +11,7 @@ export interface BaseBet {
   credited_at?: string | null;
   id: string;
   payout: number;
-  prediction: SortingAlgorithmId;
+  prediction: BetPrediction;
   round_id: string;
   user_id: string;
 }

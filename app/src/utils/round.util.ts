@@ -29,8 +29,9 @@ export const isRoundInCurrentWindow = (
   return currentWindowStart === roundWindowStart;
 };
 
-export const fetchLatestRound = async (): Promise<BaseRound> => {
-  const response = await fetch(`/api/round`, {
+export const fetchLatestRound = async (gameType?: string): Promise<BaseRound> => {
+  const params = gameType ? `?game_type=${encodeURIComponent(gameType)}` : "";
+  const response = await fetch(`/api/round${params}`, {
     method: "GET",
     cache: "no-store",
     headers: {

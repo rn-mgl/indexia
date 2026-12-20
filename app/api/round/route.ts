@@ -42,8 +42,9 @@ export async function GET(req: NextRequest) {
   try {
     const url = env.SERVER_URL;
     const cookie = req.headers.get("cookie") ?? "";
+    const search = req.nextUrl.search;
 
-    const response = await fetch(`${url}/round`, {
+    const response = await fetch(`${url}/round${search}`, {
       method: "GET",
       cache: "no-store",
       headers: {

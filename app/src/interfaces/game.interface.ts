@@ -1,7 +1,6 @@
 import type { BaseBet, StakeAmount } from "@/interfaces/bet.interface";
-import type { SortingJudgeResult } from "@/interfaces/judge.interface";
+import type { JudgeResult } from "@/interfaces/judge.interface";
 import type { BaseRound } from "@/interfaces/round.interface";
-import type { SortingAlgorithmId } from "@/interfaces/sorting.interface";
 
 // Round state includes the countdown displayed in the UI.
 export interface RoundState extends BaseRound {
@@ -12,7 +11,7 @@ export interface RoundState extends BaseRound {
 
 // Bet state includes the current user selection and lock status.
 export interface BetState extends BaseBet {
-  selectedAlgorithm: SortingAlgorithmId | null;
+  selectedAlgorithm: string | null;
   selectedStake: StakeAmount;
   betLocked: boolean;
 }
@@ -28,7 +27,7 @@ export interface GameContextValue {
   bet: BetState;
   latestRoundId: string;
   isRoundLoading: boolean;
-  judgeResult: SortingJudgeResult | null;
+  judgeResult: JudgeResult | null;
   isJudging: boolean;
   judgeError: string;
   retryJudge: () => void;
@@ -37,7 +36,7 @@ export interface GameContextValue {
   isSettling: boolean;
   isSettled: boolean;
   settleError: string;
-  handleSelect: (algorithmId: SortingAlgorithmId) => void;
+  handleSelect: (algorithmId: string) => void;
   handleSelectedStake: (stake: StakeAmount) => void;
   handleBetPlaced: (bet: BaseBet) => void;
   streak: number;

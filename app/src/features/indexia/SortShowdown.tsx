@@ -12,7 +12,25 @@ import type {
   PlaceBetPayload,
 } from "@/interfaces/bet.interface";
 import { formatRoundTime } from "@/utils/round.util";
-import { getSortingAlgorithmOption } from "@/utils/sorting.util";
+import type { SortingAlgorithmJudgeResult, SortingJudgeResult, SortingRoundInput } from "@/interfaces/judge.interface";
+import type { SortingAlgorithmId } from "@/interfaces/sorting.interface";
+
+const isSortingJudgeResult = (value: unknown): value is SortingJudgeResult => {
+  return typeof value === "object" && value !== null && (value as { game_type?: unknown }).game_type === "sorting_showdown" && "input" in value && "algorithms" in value;
+};
+
+const isSortingInput = (value: unknown): value is SortingRoundInput => {
+  return typeof value === "object" && value !== null && "array" in value && Array.isArray((value as { array?: unknown }).array);
+};
+
+const isSortingAlgorithmId = (value: string | null): value is SortingAlgorithmId => {
+  return SORTING_ALGORITHM_OPTIONS.some((option) => option.id === value);
+};
+
+const getSortingAlgorithmOption = (algorithmId: SortingAlgorithmId | null) => {
+  if (!algorithmId) return null;
+  return SORTING_ALGORITHM_OPTIONS.find((option) => option.id === algorithmId) ?? null;
+};
 
 const SortShowdownLoading = () => {
   return (
@@ -78,7 +96,7 @@ const SortShowdown = () => {
   const { adjustCredits, applyUser } = useUser();
   const round = game.round;
   const bet = game.bet;
-  const judgeResult = game.judgeResult;
+  const judgeResult = isSortingJudgeResult(game.judgeResult) ? game.judgeResult : null;
   const handleSettleRound = game.handleSettleRound;
 
   const [isLockingBet, setIsLockingBet] = React.useState(false);
@@ -114,9 +132,8 @@ const SortShowdown = () => {
     [handleSettleRound, round.id],
   );
 
-  const selectedAlgorithmDetails = getSortingAlgorithmOption(
-    bet.selectedAlgorithm,
-  );
+  const selectedAlgorithm = isSortingAlgorithmId(bet.selectedAlgorithm) ? bet.selectedAlgorithm : null;
+  const selectedAlgorithmDetails = getSortingAlgorithmOption(selectedAlgorithm);
 
   const handleLockInBet = async () => {
     if (
@@ -179,8 +196,8 @@ const SortShowdown = () => {
     );
   }
 
-  const animationValues = judgeResult?.input.array ?? round.input_data.array;
-  const algorithmResults = new Map(
+  const animationValues = judgeResult?.input.array ?? (isSortingInput(round.input_data) ? round.input_data.array : []);
+  const algorithmResults = new Map<SortingAlgorithmId, SortingAlgorithmJudgeResult>(
     (judgeResult?.algorithms ?? []).map((result) => [result.algorithm, result]),
   );
 
@@ -206,12 +223,12 @@ const SortShowdown = () => {
     );
   });
 
-  const winnerOption = judgeResult
+  const winnerOption = judgeResult && isSortingAlgorithmId(judgeResult.winner)
     ? getSortingAlgorithmOption(judgeResult.winner)
     : null;
 
   const algorithmCards = SORTING_ALGORITHM_OPTIONS.map((option) => {
-    const isSelected = option.id === bet.selectedAlgorithm;
+    const isSelected = option.id === selectedAlgorithm;
     const isWinner = judgeResult?.winner === option.id;
     const isWinnerRevealed = isWinner && finishedIds.includes(option.id);
     const algorithmResult = algorithmResults.get(option.id);
@@ -325,7 +342,7 @@ const SortShowdown = () => {
                 <p className="font-body text-text/40">
                   {judgeResult
                     ? `Winner: ${winnerOption?.label ?? judgeResult.winner}`
-                    : `${round.input_data.array.length || 24} random elements · winner = first to a fully sorted array`}
+                    : `${(isSortingInput(round.input_data) ? round.input_data.array.length : 24) || 24} random elements · winner = first to a fully sorted array`}
                 </p>
               </div>
 
