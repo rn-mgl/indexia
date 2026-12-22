@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Sora } from "next/font/google";
 import "./globals.css";
+import AppToaster from "@/components/global/AppToaster";
 
 const headerFont = Sora({
   variable: "--font-header",
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex flex-col items-center justify-start bg-background min-h-full h-screen w-full overflow-y-auto scroll-smooth relative">
         {children}
+        <AppToaster />
       </body>
     </html>
   );

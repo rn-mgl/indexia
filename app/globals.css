@@ -41,3 +41,12 @@
 .fade-in {
   animation: fade-in 180ms ease-out both;
 }
+
+@keyframes toast-timer {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}

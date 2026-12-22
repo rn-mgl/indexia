@@ -4,6 +4,7 @@ import Input from "@/components/form/Input";
 import { RegisterApiResponse } from "@/app/src/interfaces/auth.interface";
 import { useRouter } from "next/navigation";
 import React from "react";
+import { notify } from "@/utils/toast";
 
 const RegisterForm = () => {
   const [register, setRegister] = React.useState({
@@ -46,6 +47,10 @@ const RegisterForm = () => {
       router.push("/auth/sending");
     } catch (error) {
       console.log(error);
+      notify.error({
+        title: "Registration failed",
+        message: error instanceof Error ? error.message : "We couldn't create your account. Please try again.",
+      });
     }
   };
 

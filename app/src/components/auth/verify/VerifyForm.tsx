@@ -3,6 +3,7 @@
 import { VerifyApiResponse } from "@/app/src/interfaces/auth.interface";
 import Link from "next/link";
 import React from "react";
+import { notify } from "@/utils/toast";
 
 const VerifyForm = (props: { token: string }) => {
   const [status, setStatus] = React.useState<
@@ -32,8 +33,11 @@ const VerifyForm = (props: { token: string }) => {
         setStatus("success");
       } catch (error) {
         console.log(error);
-
         setStatus("failed");
+        notify.error({
+          title: "Verification failed",
+          message: error instanceof Error ? error.message : "We couldn't verify your email. Please try again.",
+        });
       }
     };
 

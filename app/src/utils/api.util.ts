@@ -5,7 +5,7 @@ export const extractApiError = (error: unknown) => {
     "message" in error &&
     typeof error.message === "string"
       ? error.message
-      : "An error occurred.";
+      : "Something went wrong. Please try again.";
 
   const status: number =
     typeof error === "object" &&

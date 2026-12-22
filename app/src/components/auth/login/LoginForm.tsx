@@ -5,6 +5,7 @@ import { LoginApiResponse } from "@/app/src/interfaces/auth.interface";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { auth } from "@/app/src/libs/auth.lib";
+import { notify } from "@/utils/toast";
 
 const LoginForm = () => {
   const [login, setLogin] = React.useState({
@@ -50,6 +51,10 @@ const LoginForm = () => {
       router.push("/indexia");
     } catch (error) {
       console.log(error);
+      notify.error({
+        title: "Sign in failed",
+        message: error instanceof Error ? error.message : "We couldn't sign you in. Please try again.",
+      });
     }
   };
 

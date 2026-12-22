@@ -3,6 +3,7 @@
 import Input from "@/components/form/Input";
 import { SendingApiResponse } from "@/app/src/interfaces/auth.interface";
 import React from "react";
+import { notify } from "@/utils/toast";
 
 const ResendForm = () => {
   const [resend, setResend] = React.useState({
@@ -37,8 +38,17 @@ const ResendForm = () => {
       if (!resolve.success) {
         throw new Error(resolve.data.message);
       }
+
+      notify.success({
+        title: "Email sent",
+        message: "Check your inbox for the verification link.",
+      });
     } catch (error) {
       console.log(error);
+      notify.error({
+        title: "Couldn't send email",
+        message: error instanceof Error ? error.message : "We couldn't send the email. Please try again.",
+      });
     }
   };
 
