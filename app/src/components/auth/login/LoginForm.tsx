@@ -53,7 +53,10 @@ const LoginForm = () => {
       console.log(error);
       notify.error({
         title: "Sign in failed",
-        message: error instanceof Error ? error.message : "We couldn't sign you in. Please try again.",
+        message:
+          error instanceof Error
+            ? error.message
+            : "We couldn't sign you in. Please try again.",
       });
     }
   };
