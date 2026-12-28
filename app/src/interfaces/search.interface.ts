@@ -1,3 +1,5 @@
+import type { PlaybackOptions } from "@/interfaces/playback.interface";
+
 export type SearchAlgorithmId = "dfs" | "bfs" | "greedy" | "dijkstra";
 
 export type SearchMetric = "time" | "lookups";
@@ -41,4 +43,17 @@ export interface SearchJudgeResult {
   readonly algorithms: readonly SearchAlgorithmResult[];
   readonly winner: SearchAlgorithmId;
   readonly settled_at?: string;
+}
+
+export interface SearchAnimationProps extends PlaybackOptions<SearchFrame> {
+  tree: readonly SearchTreeNode[];
+  rootId: string;
+  targetId: string;
+  doneColorClassName?: string;
+  showValues?: boolean;
+}
+
+export interface PositionedNode extends SearchTreeNode {
+  x: number;
+  y: number;
 }

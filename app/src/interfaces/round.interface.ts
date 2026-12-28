@@ -1,9 +1,6 @@
-import { ApiResponse } from "@/interfaces/api.interface";
-import type { SearchJudgeResult, SearchRoundInput } from "@/interfaces/search.interface";
-import type {
-  SortingJudgeResult,
-  SortingRoundInput,
-} from "@/interfaces/judge.interface";
+import type { MazeJudgeResult } from "@/interfaces/maze.interface";
+import type { SearchJudgeResult } from "@/interfaces/search.interface";
+import type { SortingJudgeResult } from "@/interfaces/sorting.interface";
 
 export type RoundStatus =
   | "pending"
@@ -12,24 +9,15 @@ export type RoundStatus =
   | "completed"
   | "cancelled";
 
-export type RoundGameType =
-  | "sorting_showdown"
-  | "binary_tree_search_time"
-  | "binary_tree_search_lookups";
-
-export type RoundInputData = SortingRoundInput | SearchRoundInput;
-export type RoundResults = SortingJudgeResult | SearchJudgeResult;
+export type RoundResults = SortingJudgeResult | SearchJudgeResult | MazeJudgeResult;
 
 export interface BaseRound {
   id: string;
-  input_data: RoundInputData;
   completed_at: string | null;
   created_at: string;
-  game_type: RoundGameType | string;
+  game_type: string;
   results: RoundResults | null;
   status: RoundStatus;
   winner: string | null;
   round_number: number;
 }
-
-export type GetRoundApiResponse = ApiResponse<{ round: BaseRound }>;

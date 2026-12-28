@@ -1,7 +1,7 @@
 import type {
   SortingAlgorithm,
   SortingAlgorithmId,
-} from "@/src/interfaces/sorting.interface";
+} from "@/interfaces/sorting.interface";
 import { createFrameRecorder } from "@/utils/sorting.util";
 
 export const quickSort: SortingAlgorithm = (values) => {
@@ -89,48 +89,44 @@ export const insertionSort: SortingAlgorithm = (values) => {
   return recorder.getFrames();
 };
 
-export const selectionSort: SortingAlgorithm = (values) => {
+// Selection sort from both ends: each pass places the minimum and the maximum.
+export const doubleSelectionSort: SortingAlgorithm = (values) => {
   const recorder = createFrameRecorder(values);
   const valueCount = recorder.getValues().length;
 
   recorder.capture();
 
-  for (let currentIndex = 0; currentIndex < valueCount - 1; currentIndex++) {
-    let minimumIndex = currentIndex;
+  for (
+    let lowIndex = 0, highIndex = valueCount - 1;
+    lowIndex <= highIndex;
+    lowIndex++, highIndex--
+  ) {
+    let minimumIndex = lowIndex;
+    let maximumIndex = lowIndex;
 
-    for (
-      let scanIndex = currentIndex + 1;
-      scanIndex < valueCount;
-      scanIndex++
-    ) {
+    for (let scanIndex = lowIndex + 1; scanIndex <= highIndex; scanIndex++) {
       recorder.capture({
-        activeIndices: [minimumIndex, scanIndex],
-        pivotIndex: currentIndex,
+        activeIndices: [minimumIndex, maximumIndex, scanIndex],
       });
 
-      if (
-        recorder.getValues()[scanIndex] < recorder.getValues()[minimumIndex]
-      ) {
-        minimumIndex = scanIndex;
-      }
+      const current = recorder.getValues();
+
+      if (current[scanIndex] < current[minimumIndex]) minimumIndex = scanIndex;
+      if (current[scanIndex] >= current[maximumIndex]) maximumIndex = scanIndex;
     }
 
-    if (minimumIndex !== currentIndex) {
-      recorder.swap(currentIndex, minimumIndex);
+    recorder.swap(lowIndex, minimumIndex);
 
-      recorder.capture({
-        activeIndices: [currentIndex, minimumIndex],
-        pivotIndex: currentIndex,
-      });
-    }
+    // The first swap moved the maximum if it was sitting at the low end.
+    if (maximumIndex === lowIndex) maximumIndex = minimumIndex;
 
-    recorder.markSettled(currentIndex);
+    recorder.swap(highIndex, maximumIndex);
 
-    recorder.capture();
+    recorder.capture({ activeIndices: [lowIndex, highIndex] });
   }
 
-  if (valueCount > 0) {
-    recorder.markSettled(valueCount - 1);
+  for (let settledIndex = 0; settledIndex < valueCount; settledIndex++) {
+    recorder.markSettled(settledIndex);
   }
 
   recorder.capture();
@@ -138,52 +134,31 @@ export const selectionSort: SortingAlgorithm = (values) => {
   return recorder.getFrames();
 };
 
-export const bubbleSort: SortingAlgorithm = (values) => {
+const COMB_SHRINK_FACTOR = 1.3;
+
+// Bubble sort over a shrinking gap, so small values reach the front quickly.
+export const combSort: SortingAlgorithm = (values) => {
   const recorder = createFrameRecorder(values);
   const valueCount = recorder.getValues().length;
 
+  let gap = valueCount;
+  let swapped = true;
+
   recorder.capture();
 
-  for (let passIndex = 0; passIndex < valueCount - 1; passIndex++) {
-    let swapped = false;
+  while (gap > 1 || swapped) {
+    gap = Math.max(1, Math.floor(gap / COMB_SHRINK_FACTOR));
+    swapped = false;
 
-    for (
-      let currentIndex = 0;
-      currentIndex < valueCount - 1 - passIndex;
-      currentIndex++
-    ) {
-      recorder.capture({ activeIndices: [currentIndex, currentIndex + 1] });
+    for (let leftIndex = 0; leftIndex + gap < valueCount; leftIndex++) {
+      const rightIndex = leftIndex + gap;
 
-      if (
-        recorder.getValues()[currentIndex] >
-        recorder.getValues()[currentIndex + 1]
-      ) {
-        recorder.swap(currentIndex, currentIndex + 1);
-
+      if (recorder.getValues()[leftIndex] > recorder.getValues()[rightIndex]) {
+        recorder.swap(leftIndex, rightIndex);
         swapped = true;
-
-        recorder.capture({ activeIndices: [currentIndex, currentIndex + 1] });
-      }
-    }
-
-    const settledIndex = valueCount - 1 - passIndex;
-
-    recorder.markSettled(settledIndex);
-
-    recorder.capture();
-
-    if (!swapped) {
-      for (
-        let remainingIndex = 0;
-        remainingIndex < settledIndex;
-        remainingIndex++
-      ) {
-        recorder.markSettled(remainingIndex);
       }
 
-      recorder.capture();
-
-      break;
+      recorder.capture({ activeIndices: [leftIndex, rightIndex] });
     }
   }
 
@@ -199,6 +174,6 @@ export const bubbleSort: SortingAlgorithm = (values) => {
 export const sortingAlgorithms = {
   quick_sort: quickSort,
   insertion_sort: insertionSort,
-  selection_sort: selectionSort,
-  bubble_sort: bubbleSort,
+  double_selection_sort: doubleSelectionSort,
+  comb_sort: combSort,
 } satisfies Record<SortingAlgorithmId, SortingAlgorithm>;

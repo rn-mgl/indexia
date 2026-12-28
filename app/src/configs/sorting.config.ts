@@ -1,29 +1,31 @@
-import type { SortingAlgorithmOption } from "@/src/interfaces/sorting.interface";
+import type { AlgorithmOption } from "@/interfaces/game.interface";
+import type { SortingAlgorithmId } from "@/interfaces/sorting.interface";
 
-// Shared display metadata so every sorting surface stays in sync.
+// Display only. Keep in sync with the server's SORTING_ALGORITHM_MULTIPLIERS,
+// which decides payouts.
 export const SORTING_ALGORITHM_OPTIONS = [
   {
     id: "quick_sort",
     label: "Quick Sort",
-    complexity: "O(n log n)",
-    multiplier: 1.6,
+    description: "O(n log n)",
+    multiplier: 19,
   },
   {
     id: "insertion_sort",
     label: "Insertion Sort",
-    complexity: "O(n²)",
-    multiplier: 3.2,
+    description: "O(n²)",
+    multiplier: 3.9,
   },
   {
-    id: "selection_sort",
-    label: "Selection Sort",
-    complexity: "O(n²)",
-    multiplier: 4.5,
+    id: "double_selection_sort",
+    label: "Double Selection",
+    description: "O(n²)",
+    multiplier: 3,
   },
   {
-    id: "bubble_sort",
-    label: "Bubble Sort",
-    complexity: "O(n²)",
-    multiplier: 6.0,
+    id: "comb_sort",
+    label: "Comb Sort",
+    description: "O(n²)",
+    multiplier: 2,
   },
-] as const satisfies readonly SortingAlgorithmOption[];
+] as const satisfies readonly AlgorithmOption<SortingAlgorithmId>[];

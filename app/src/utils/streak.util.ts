@@ -1,21 +1,9 @@
-import type { ApiResponse } from "@/interfaces/api.interface";
-
-export type GetStreakApiResponse = ApiResponse<{ streak: number }>;
+import { requestApi } from "@/utils/api.util";
 
 export const fetchStreak = async (gameType: string): Promise<number> => {
-  const response = await fetch(`/api/streak?game_type=${encodeURIComponent(gameType)}`, {
-    method: "GET",
-    cache: "no-store",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
+  const { streak } = await requestApi<{ streak: number }>(
+    `/api/streak?game_type=${encodeURIComponent(gameType)}`,
+  );
 
-  const resolve: GetStreakApiResponse = await response.json();
-
-  if (!resolve.success) {
-    throw new Error(resolve.data.message);
-  }
-
-  return resolve.data.streak;
+  return streak;
 };

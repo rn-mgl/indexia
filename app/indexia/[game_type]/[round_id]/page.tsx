@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
-import { GAME_NAMES } from "@/configs/site.config";
+import { getGameName } from "@/configs/game.config";
 import IndexiaView from "@/features/indexia/IndexiaView";
-
-const getGameName = (gameType: string) => {
-  return GAME_NAMES[gameType] ?? "Algorithm Race";
-};
 
 export async function generateMetadata(
   props: PageProps<"/indexia/[game_type]/[round_id]">,

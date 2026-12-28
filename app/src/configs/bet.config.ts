@@ -1,4 +1,4 @@
-import type { StakeAmount } from "@/src/interfaces/bet.interface";
+import type { StakeAmount } from "@/interfaces/bet.interface";
 
 export const STAKE_AMOUNTS = [
   25, 50, 75, 100,

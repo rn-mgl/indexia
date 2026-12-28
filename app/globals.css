@@ -11,6 +11,8 @@
   --color-secondary: #00d9f5;
   --color-accent: #ffb547;
   --color-text: #f4f5f7;
+  --color-muted: #3b4560;
+  --color-danger: #ff6b6b;
 
   --breakpoint-m-s: 320px;
   --breakpoint-m-m: 375px;

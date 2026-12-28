@@ -6,7 +6,7 @@ const GameLayout = async (
   const params = await props.params;
 
   return (
-    <GameProvider gameType={params.game_type} roundId={params.round_id}>
+    <GameProvider key={params.round_id} gameType={params.game_type} roundId={params.round_id}>
       {props.children}
     </GameProvider>
   );

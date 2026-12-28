@@ -1,62 +1,37 @@
 "use client";
 
 import Input from "@/components/form/Input";
-import { RegisterApiResponse } from "@/app/src/interfaces/auth.interface";
+import SubmitButton from "@/components/form/SubmitButton";
+import { useForm } from "@/hooks/form.hook";
 import { useRouter } from "next/navigation";
 import React from "react";
-import { notify } from "@/utils/toast";
+import { getErrorMessage, requestApi } from "@/utils/api.util";
+import { notify } from "@/utils/toast.util";
 
 const RegisterForm = () => {
-  const [register, setRegister] = React.useState({
-    name: "",
-    email: "",
-    password: "",
-  });
+  const { values, handleChange } = useForm({ name: "", email: "", password: "" });
 
   const router = useRouter();
-
-  const handleRegister = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-
-    setRegister((prev) => {
-      return {
-        ...prev,
-        [name]: value,
-      };
-    });
-  };
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     try {
-      const response = await fetch(`/api/auth/register`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(register),
-      });
-
-      const resolve: RegisterApiResponse = await response.json();
-
-      if (!resolve.success) {
-        throw new Error(resolve.data.message);
-      }
+      await requestApi("/api/auth/register", "POST", values);
 
       router.push("/auth/sending");
     } catch (error) {
       console.log(error);
       notify.error({
         title: "Registration failed",
-        message: error instanceof Error ? error.message : "We couldn't create your account. Please try again.",
+        message: getErrorMessage(error, "We couldn't create your account. Please try again."),
       });
     }
   };
 
   return (
     <form
-      onSubmit={(e) => handleSubmit(e)}
+      onSubmit={handleSubmit}
       className="flex flex-col items-start justify-center gap-4 w-full"
     >
       <Input
@@ -65,9 +40,9 @@ const RegisterForm = () => {
         name="name"
         placeholder="Name"
         type="text"
-        value={register.name}
+        value={values.name}
         required={true}
-        onChange={handleRegister}
+        onChange={handleChange}
       />
 
       <Input
@@ -76,9 +51,9 @@ const RegisterForm = () => {
         name="email"
         placeholder="Email"
         type="email"
-        value={register.email}
+        value={values.email}
         required={true}
-        onChange={handleRegister}
+        onChange={handleChange}
       />
 
       <Input
@@ -87,19 +62,12 @@ const RegisterForm = () => {
         name="password"
         placeholder="Password"
         type="password"
-        value={register.password}
+        value={values.password}
         required={true}
-        onChange={handleRegister}
+        onChange={handleChange}
       />
 
-      <div className="flex w-full flex-row items-center gap-4 font-body text-sm font-medium">
-        <button
-          type="submit"
-          className="w-full p-2 rounded-lg bg-primary text-background font-bold text-center"
-        >
-          Create account
-        </button>
-      </div>
+      <SubmitButton label="Create account" />
     </form>
   );
 };

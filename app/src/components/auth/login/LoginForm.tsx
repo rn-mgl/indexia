@@ -1,28 +1,22 @@
 "use client";
 
 import Input from "@/components/form/Input";
-import { LoginApiResponse } from "@/app/src/interfaces/auth.interface";
+import SubmitButton from "@/components/form/SubmitButton";
+import { useForm } from "@/hooks/form.hook";
 import { useRouter } from "next/navigation";
 import React from "react";
-import { auth } from "@/app/src/libs/auth.lib";
-import { notify } from "@/utils/toast";
+import ApiError from "@/libs/api.lib";
+import { auth } from "@/libs/auth.lib";
+import { getErrorMessage, requestApi } from "@/utils/api.util";
+import { notify } from "@/utils/toast.util";
+
+const PROVIDERS = [
+  { id: "github", label: "GitHub" },
+  { id: "google", label: "Google" },
+] as const;
 
 const LoginForm = () => {
-  const [login, setLogin] = React.useState({
-    email: "",
-    password: "",
-  });
-
-  const handleLogin = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-
-    setLogin((prev) => {
-      return {
-        ...prev,
-        [name]: value,
-      };
-    });
-  };
+  const { values, handleChange } = useForm({ email: "", password: "" });
 
   const router = useRouter();
 
@@ -30,33 +24,18 @@ const LoginForm = () => {
     e.preventDefault();
 
     try {
-      const response = await fetch(`/api/auth/login`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(login),
-      });
-
-      const resolve: LoginApiResponse = await response.json();
-
-      if (!resolve.success) {
-        if (resolve.data.status === 403) {
-          router.push("/auth/sending");
-        }
-
-        throw new Error(resolve.data.message);
-      }
+      await requestApi("/api/auth/login", "POST", values);
 
       router.push("/indexia");
     } catch (error) {
       console.log(error);
+
+      // Signed up but not verified yet.
+      if (error instanceof ApiError && error.status === 403) router.push("/auth/sending");
+
       notify.error({
         title: "Sign in failed",
-        message:
-          error instanceof Error
-            ? error.message
-            : "We couldn't sign you in. Please try again.",
+        message: getErrorMessage(error, "We couldn't sign you in. Please try again."),
       });
     }
   };
@@ -79,9 +58,20 @@ const LoginForm = () => {
     }
   };
 
+  const providerButtons = PROVIDERS.map((provider) => (
+    <button
+      key={provider.id}
+      onClick={() => handleProvider(provider.id)}
+      type="button"
+      className="w-full border-text/10 bg-surface p-2 rounded-lg text-text text-xs font-body border"
+    >
+      {provider.label}
+    </button>
+  ));
+
   return (
     <form
-      onSubmit={(e) => handleSubmit(e)}
+      onSubmit={handleSubmit}
       className="flex flex-col items-start justify-center gap-4 w-full"
     >
       <Input
@@ -90,9 +80,9 @@ const LoginForm = () => {
         name="email"
         placeholder="Email"
         type="email"
-        value={login.email}
+        value={values.email}
         required={true}
-        onChange={handleLogin}
+        onChange={handleChange}
       />
 
       <Input
@@ -101,19 +91,12 @@ const LoginForm = () => {
         name="password"
         placeholder="Password"
         type="password"
-        value={login.password}
+        value={values.password}
         required={true}
-        onChange={handleLogin}
+        onChange={handleChange}
       />
 
-      <div className="flex w-full flex-row items-center gap-4 font-body text-sm font-medium">
-        <button
-          type="submit"
-          className="w-full p-2 rounded-lg bg-primary text-background font-bold text-center"
-        >
-          Sign in
-        </button>
-      </div>
+      <SubmitButton label="Sign in" />
 
       <div className="w-full flex flex-row gap-2 items-center justify-center text-text/50 text-xs font-body font-light">
         <div className="w-full border border-text/10 h-0" />
@@ -122,20 +105,7 @@ const LoginForm = () => {
       </div>
 
       <div className="w-full flex flex-row items-center justify-between gap-2">
-        <button
-          onClick={() => handleProvider("github")}
-          type="button"
-          className="w-full border-text/10 bg-surface p-2 rounded-lg text-text text-xs font-body border"
-        >
-          GitHub
-        </button>
-        <button
-          onClick={() => handleProvider("google")}
-          type="button"
-          className="w-full border-text/10 bg-surface p-2 rounded-lg text-text text-xs font-body border"
-        >
-          Google
-        </button>
+        {providerButtons}
       </div>
     </form>
   );

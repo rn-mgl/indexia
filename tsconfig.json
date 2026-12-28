@@ -20,9 +20,9 @@
     ],
     "paths": {
       "@/*": ["./*"],
-      "@/src/*": ["./app/src/*"],
       "@/libs/*": ["./app/src/libs/*"],
       "@/components/*": ["./app/src/components/*"],
+      "@/hooks/*": ["./app/src/hooks/*"],
       "@/contexts/*": ["./app/src/contexts/*"],
       "@/features/*": ["./app/src/features/*"],
       "@/interfaces/*": ["./app/src/interfaces/*"],

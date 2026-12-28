@@ -1,6 +1,6 @@
 "use client";
 
-import type { InputProps } from "@/src/interfaces/form.interface";
+import type { InputProps } from "@/interfaces/form.interface";
 
 const Input = (props: InputProps) => {
   return (

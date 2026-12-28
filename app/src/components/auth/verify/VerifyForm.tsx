@@ -1,14 +1,30 @@
 "use client";
 
-import { VerifyApiResponse } from "@/app/src/interfaces/auth.interface";
+import AuthHeading from "@/components/auth/AuthHeading";
 import Link from "next/link";
 import React from "react";
-import { notify } from "@/utils/toast";
+import { getErrorMessage, requestApi } from "@/utils/api.util";
+import { notify } from "@/utils/toast.util";
+
+const STATUS_COPY = {
+  verifying: {
+    title: "Verifying your email...",
+    description: "Hang tight, this only takes a moment.",
+  },
+  success: {
+    title: "Email verified",
+    description: "You can proceed to log in",
+  },
+  failed: {
+    title: "This link isn't valid",
+    description: "It may have been copied incorrectly, or it was already used. Request a fresh link to continue.",
+  },
+};
+
+const PRIMARY_LINK = "w-full p-2 rounded-lg bg-primary text-background font-bold text-center";
 
 const VerifyForm = (props: { token: string }) => {
-  const [status, setStatus] = React.useState<
-    "verifying" | "success" | "failed"
-  >("verifying");
+  const [status, setStatus] = React.useState<keyof typeof STATUS_COPY>("verifying");
 
   React.useEffect(() => {
     const token = props.token;
@@ -17,18 +33,7 @@ const VerifyForm = (props: { token: string }) => {
 
     const verify = async () => {
       try {
-        const response = await fetch(`/api/auth/verify/${token}`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-
-        const resolve: VerifyApiResponse = await response.json();
-
-        if (!resolve.success) {
-          throw new Error(resolve.data.message);
-        }
+        await requestApi(`/api/auth/verify/${token}`, "POST");
 
         setStatus("success");
       } catch (error) {
@@ -36,7 +41,7 @@ const VerifyForm = (props: { token: string }) => {
         setStatus("failed");
         notify.error({
           title: "Verification failed",
-          message: error instanceof Error ? error.message : "We couldn't verify your email. Please try again.",
+          message: getErrorMessage(error, "We couldn't verify your email. Please try again."),
         });
       }
     };
@@ -45,58 +50,28 @@ const VerifyForm = (props: { token: string }) => {
   }, [props.token]);
 
   return (
-    <div className="w-full flex flex-col max-w-(--breakpoint-m-l) z-10 gap-4">
-      <div className="flex flex-col gap-4 w-full h-full justify-between">
-        <div className="flex flex-col gap-2 w-full">
-          <p className="text-text font-bold text-3xl t:text-4xl l-s:text-5xl font-header">
-            {status === "verifying"
-              ? "Verifying your email..."
-              : status === "success"
-                ? "Email verified"
-                : "This link isn't valid"}
-          </p>
+    <>
+      <AuthHeading {...STATUS_COPY[status]} />
 
-          <p className="text-sm text-text/50 font-light l-s:text-base font-body">
-            {status === "verifying"
-              ? " Hang tight, this only takes a moment."
-              : status === "success"
-                ? "You can proceed to log in"
-                : "It may have been copied incorrectly, or it was already used. Request a fresh link to continue."}
-          </p>
-        </div>
+      <div className="flex w-full flex-col items-center gap-4 font-body text-sm font-medium">
+        {status === "failed" && (
+          <>
+            <Link href="/auth/sending" className={PRIMARY_LINK}>
+              Send me a new link
+            </Link>
+            <Link href="/auth/register" className="w-full text-primary font-bold text-center">
+              Use a different email
+            </Link>
+          </>
+        )}
+
+        {status === "success" && (
+          <Link href="/auth/login" className={PRIMARY_LINK}>
+            Log In
+          </Link>
+        )}
       </div>
-      <div className="flex flex-col items-start justify-center gap-4 w-full">
-        <div className="flex w-full flex-col items-center gap-4 font-body text-sm font-medium">
-          {status === "failed" ? (
-            <>
-              <Link
-                href="/auth/sending"
-                className="w-full p-2 rounded-lg bg-primary text-background font-bold text-center"
-              >
-                Send me a new link
-              </Link>
-              <Link
-                href="/auth/register"
-                className="w-full text-primary font-bold text-center"
-              >
-                Use a different email
-              </Link>
-            </>
-          ) : status === "success" ? (
-            <>
-              <Link
-                href="/auth/login"
-                className="w-full p-2 rounded-lg bg-primary text-background font-bold text-center"
-              >
-                Log In
-              </Link>
-            </>
-          ) : (
-            ""
-          )}
-        </div>
-      </div>
-    </div>
+    </>
   );
 };
 

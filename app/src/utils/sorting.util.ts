@@ -1,37 +1,14 @@
 import type {
   FrameHighlights,
   SortFrame,
-  SortingAlgorithmId,
-} from "@/src/interfaces/sorting.interface";
-import { SORTING_ALGORITHM_OPTIONS } from "@/src/configs/sorting.config";
+} from "@/interfaces/sorting.interface";
 
 export const START_VALUES = [
   17, 3, 22, 9, 14, 1, 20, 6, 24, 11, 5, 18, 2, 13, 8, 21, 16, 4, 23, 10, 7, 19,
   12, 15,
 ];
 
-export const STEP_MS = 100;
-
-export const PAUSE_MS = 1200;
-
-export const getSortingAlgorithmOption = (
-  algorithmId: SortingAlgorithmId | null,
-) => {
-  if (!algorithmId) return null;
-
-  return (
-    SORTING_ALGORITHM_OPTIONS.find((option) => option.id === algorithmId) ??
-    null
-  );
-};
-
-export const isSortingAlgorithmId = (
-  value: string,
-): value is SortingAlgorithmId => {
-  return SORTING_ALGORITHM_OPTIONS.some((option) => option.id === value);
-};
-
-export function shuffleValues(values: readonly number[]): number[] {
+export const shuffleValues = (values: readonly number[]): number[] => {
   const shuffledValues = [...values];
 
   for (let fromIndex = shuffledValues.length - 1; fromIndex > 0; fromIndex--) {
@@ -43,9 +20,9 @@ export function shuffleValues(values: readonly number[]): number[] {
   }
 
   return shuffledValues;
-}
+};
 
-export function createFrameRecorder(input: readonly number[]) {
+export const createFrameRecorder = (input: readonly number[]) => {
   const values = [...input];
   const frames: SortFrame[] = [];
   const settledIndices = new Set<number>();
@@ -75,9 +52,5 @@ export function createFrameRecorder(input: readonly number[]) {
         values[leftIndex],
       ];
     },
-
-    setValue(index: number, value: number) {
-      values[index] = value;
-    },
   };
-}
+};

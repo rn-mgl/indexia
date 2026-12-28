@@ -1,50 +1,12 @@
-import type {
-  JudgeRoundApiResponse,
-  JudgeRoundResult,
-  SettleRoundApiResponse,
-  JudgeSettlementResult,
-} from "@/interfaces/judge.interface";
-import type { BaseUser } from "@/interfaces/user.interface";
+import type { SettledRound } from "@/interfaces/judge.interface";
+import type { RoundResults } from "@/interfaces/round.interface";
+import { requestApi } from "@/utils/api.util";
 
-export interface SettleRoundResponseData {
-  settlement: JudgeSettlementResult;
-  user?: BaseUser | null;
-}
+export const judgeRound = async (roundId: string): Promise<RoundResults> => {
+  const { results } = await requestApi<{ results: RoundResults }>(`/api/judge/${roundId}`, "POST");
 
-export const judgeRound = async (
-  roundId: string,
-): Promise<JudgeRoundResult> => {
-  const response = await fetch(`/api/judge/${roundId}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-
-  const resolve: JudgeRoundApiResponse = await response.json();
-
-  if (!resolve.success) {
-    throw new Error(resolve.data.message);
-  }
-
-  return resolve.data.judge;
+  return results;
 };
 
-export const settleRoundBets = async (
-  roundId: string,
-): Promise<SettleRoundResponseData> => {
-  const response = await fetch(`/api/judge/${roundId}/settle`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-
-  const resolve: SettleRoundApiResponse = await response.json();
-
-  if (!resolve.success) {
-    throw new Error(resolve.data.message);
-  }
-
-  return resolve.data;
-};
+export const settleRound = (roundId: string) =>
+  requestApi<SettledRound>(`/api/judge/${roundId}/settle`, "POST");

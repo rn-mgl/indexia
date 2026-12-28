@@ -1,21 +1,8 @@
-import type { ApiResponse } from "@/interfaces/api.interface";
 import type { BaseUser } from "@/interfaces/user.interface";
-
-export type GetMeApiResponse = ApiResponse<{ user: BaseUser }>;
+import { requestApi } from "@/utils/api.util";
 
 export const fetchMe = async (): Promise<BaseUser> => {
-  const response = await fetch("/api/user/me", {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
+  const { user } = await requestApi<{ user: BaseUser }>("/api/user/me");
 
-  const resolve: GetMeApiResponse = await response.json();
-
-  if (!resolve.success) {
-    throw new Error(resolve.data.message);
-  }
-
-  return resolve.data.user;
+  return user;
 };

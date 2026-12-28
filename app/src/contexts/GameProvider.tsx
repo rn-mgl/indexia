@@ -2,219 +2,109 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
+import { JUDGE_DEBOUNCE_MS, LATEST_ROUND_DELAY_MS, ROUND_TICK_MS } from "@/configs/round.config";
 import { GameContext } from "@/contexts/GameContext";
-import { useUser } from "@/contexts/UserProvider";
-import {
-  JUDGE_DEBOUNCE_MS,
-  LATEST_ROUND_DELAY_MS,
-  ROUND_DURATION_MS,
-  ROUND_TICK_MS,
-} from "@/configs/round.config";
-import {
-  BaseBet,
-  GetBetApiResponse,
-  StakeAmount,
-} from "@/interfaces/bet.interface";
-import type { JudgeResult } from "@/interfaces/judge.interface";
-import { BaseRound } from "@/interfaces/round.interface";
-import { judgeRound, settleRoundBets } from "@/utils/judge.util";
-import { fetchLatestRound, fetchRoundById } from "@/utils/round.util";
+import { useUser } from "@/hooks/user.hook";
+import type { BaseBet, StakeAmount } from "@/interfaces/bet.interface";
+import type { JudgeState } from "@/interfaces/judge.interface";
+import type { BaseRound } from "@/interfaces/round.interface";
+import { getErrorMessage } from "@/utils/api.util";
+import { fetchRoundBet } from "@/utils/bet.util";
+import { judgeRound, settleRound } from "@/utils/judge.util";
+import { fetchLatestRound, fetchRoundById, getSecondsLeft } from "@/utils/round.util";
 import { fetchStreak } from "@/utils/streak.util";
-
-interface JudgeState {
-  status: "idle" | "ready" | "error";
-  result: JudgeResult | null;
-  error: string;
-}
 
 const INITIAL_ROUND: BaseRound = {
   completed_at: null,
   created_at: "",
   game_type: "",
   id: "",
-  input_data: {
-    algorithms: [],
-    array: [],
-  },
   results: null,
   status: "pending",
   winner: null,
   round_number: 0,
 };
 
-const INITIAL_BET: BaseBet = {
-  id: "",
-  amount: 0,
-  created_at: "",
-  payout: 0,
-  prediction: "quick_sort",
-  round_id: "",
-  user_id: "",
-};
+const INITIAL_JUDGE_STATE: JudgeState = { status: "idle", results: null, error: "" };
 
-const INITIAL_JUDGE_STATE: JudgeState = {
-  status: "idle",
-  result: null,
-  error: "",
-};
-
+// Holds one round. The layout gives it the round id as its key, so a new round
+// always starts with fresh state.
 export const GameProvider = (
   props: React.PropsWithChildren<{ gameType: string; roundId: string }>,
 ) => {
+  const { gameType, roundId } = props;
   const router = useRouter();
-  const { applyUser, animateCreditsTo } = useUser();
+  const { animateCreditsTo } = useUser();
 
-  const [round, setRound] = React.useState<BaseRound>(INITIAL_ROUND);
-  const [latestRoundId, setLatestRoundId] = React.useState("");
-  const [minutes, setMinutes] = React.useState(0);
-  const [seconds, setSeconds] = React.useState(0);
-  const [isRoundComplete, setIsRoundComplete] = React.useState(false);
-
-  const [bet, setBet] = React.useState<BaseBet>(INITIAL_BET);
+  const [round, setRound] = React.useState(INITIAL_ROUND);
+  const [latestRoundId, setLatestRoundId] = React.useState(roundId);
+  const [secondsLeft, setSecondsLeft] = React.useState(0);
   const [betLocked, setBetLocked] = React.useState(false);
-  const [selectedAlgorithm, setSelectedAlgorithm] =
-    React.useState<string | null>(null);
+  const [selectedAlgorithm, setSelectedAlgorithm] = React.useState("");
   const [selectedStake, setSelectedStake] = React.useState<StakeAmount>(50);
-  const [judgeState, setJudgeState] =
-    React.useState<JudgeState>(INITIAL_JUDGE_STATE);
+  const [judgeState, setJudgeState] = React.useState(INITIAL_JUDGE_STATE);
   const [isSettling, setIsSettling] = React.useState(false);
-  const [isSettled, setIsSettled] = React.useState(false);
   const [settleError, setSettleError] = React.useState("");
-  const [streak, setStreak] = React.useState(0);
+  const [streak, setStreak] = React.useState<number | null>(null);
 
-  const previousRoundId = React.useRef("");
-  const settledRoundId = React.useRef("");
+  const isRoundComplete = round.id !== "" && secondsLeft === 0;
+  const isSelectionDisabled = betLocked || isRoundComplete;
+  const results = judgeState.results ?? round.results;
+  const needsJudging = isRoundComplete && !results && judgeState.status !== "error";
 
-  const isRoundLoading = props.roundId !== "" && round.id !== props.roundId;
-  const judgeResult = judgeState.result ?? round.results;
-  const judgeError = judgeResult ? "" : judgeState.error;
-  const isJudging =
-    isRoundComplete &&
-    round.id !== "" &&
-    !judgeResult &&
-    judgeState.status !== "error";
-
-  const applyRound = React.useCallback((nextRound: BaseRound) => {
-    setRound(nextRound);
-
-    if (previousRoundId.current === nextRound.id) return;
-
-    previousRoundId.current = nextRound.id;
-
-    const remaining = Math.max(
-      0,
-      new Date(nextRound.created_at).getTime() + ROUND_DURATION_MS - Date.now(),
-    );
-
-    setMinutes(Math.floor(remaining / 60000));
-    setSeconds(Math.floor((remaining % 60000) / 1000));
-    setIsRoundComplete(remaining <= 0);
-    setBet(INITIAL_BET);
-    setBetLocked(false);
-    setSelectedAlgorithm(null);
-    setSelectedStake(50);
-    setJudgeState(INITIAL_JUDGE_STATE);
-    setIsSettling(false);
-    setIsSettled(false);
-    setSettleError("");
-    settledRoundId.current = "";
-  }, []);
-
-  const handleSelect = React.useCallback(
-    (algorithmId: string) => {
-      if (betLocked || isRoundComplete) return;
-
-      setSelectedAlgorithm(algorithmId);
-    },
-    [betLocked, isRoundComplete],
-  );
-
-  const handleSelectedStake = React.useCallback(
-    (stake: StakeAmount) => {
-      if (betLocked || isRoundComplete) return;
-
-      setSelectedStake(stake);
-    },
-    [betLocked, isRoundComplete],
-  );
-
-  const handleBetPlaced = React.useCallback((placedBet: BaseBet) => {
-    setBet(placedBet);
-    setSelectedAlgorithm(placedBet.prediction ?? null);
-    setSelectedStake(placedBet.amount as StakeAmount);
+  const handleBetPlaced = React.useCallback((bet: BaseBet) => {
+    setSelectedAlgorithm(bet.prediction);
+    setSelectedStake(bet.amount as StakeAmount);
     setBetLocked(true);
   }, []);
 
-  const retryJudge = React.useCallback(() => {
-    setJudgeState({ ...INITIAL_JUDGE_STATE });
-  }, []);
-
-  const handleSettleRound = React.useCallback(async () => {
-    if (!round.id || !judgeResult || settledRoundId.current === round.id) {
-      return;
+  const loadStreak = React.useCallback(async () => {
+    try {
+      setStreak(await fetchStreak(gameType));
+    } catch (error) {
+      console.log(error);
     }
+  }, [gameType]);
 
-    settledRoundId.current = round.id;
+  const retryJudge = () => setJudgeState(INITIAL_JUDGE_STATE);
+
+  // The server pays everyone, even players who left. This is what shows the
+  // player their new credits and streak.
+  const handleSettleRound = async () => {
     setSettleError("");
     setIsSettling(true);
 
     try {
-      const data = await settleRoundBets(round.id);
+      const { user } = await settleRound(roundId);
 
-      if (data.settlement.bet) {
-        setBet(data.settlement.bet);
-      }
+      if (user) animateCreditsTo(user.credits);
 
-      if (data.user) {
-        applyUser(data.user);
-        animateCreditsTo(data.user.credits);
-      }
-
-      const nextStreak = await fetchStreak(round.game_type).catch((error) => {
-        console.log(error);
-        return null;
-      });
-      if (nextStreak !== null) setStreak(nextStreak);
-
-      setJudgeState((previous) => ({
-        ...previous,
-        status: previous.status === "error" ? "ready" : previous.status,
-        result: judgeResult
-          ? { ...judgeResult, settled_at: data.settlement.settled_at }
-          : null,
-        error: "",
-      }));
-      setIsSettled(true);
+      await loadStreak();
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Unable to settle bets.";
-
-      setSettleError(message);
-      settledRoundId.current = "";
+      setSettleError(getErrorMessage(error, "Unable to settle bets."));
     } finally {
       setIsSettling(false);
     }
-  }, [animateCreditsTo, applyUser, judgeResult, round.game_type, round.id]);
-
-  const retrySettle = React.useCallback(() => {
-    settledRoundId.current = "";
-    setSettleError("");
-    handleSettleRound();
-  }, [handleSettleRound]);
+  };
 
   React.useEffect(() => {
-    if (!props.roundId) return;
-
     let ignore = false;
 
     const loadRound = async () => {
       try {
-        const nextRound = await fetchRoundById(props.roundId);
+        const nextRound = await fetchRoundById(roundId);
 
         if (ignore) return;
 
-        applyRound(nextRound);
-        setLatestRoundId(nextRound.id);
+        setSecondsLeft(getSecondsLeft(nextRound.created_at));
+        setRound(nextRound);
+
+        // An updated streak would give a judged round away before its replay.
+        if (!nextRound.results) loadStreak();
+
+        const bet = await fetchRoundBet(roundId);
+
+        if (bet && !ignore) handleBetPlaced(bet);
       } catch (error) {
         console.log(error);
 
@@ -227,64 +117,37 @@ export const GameProvider = (
     return () => {
       ignore = true;
     };
-  }, [applyRound, props.roundId, router]);
+  }, [handleBetPlaced, loadStreak, roundId, router]);
 
   React.useEffect(() => {
-    const gameType = round.game_type || props.gameType;
-    if (!gameType) return;
+    if (!round.created_at) return;
 
-    let ignore = false;
+    const interval = setInterval(() => {
+      const next = getSecondsLeft(round.created_at);
+      setSecondsLeft(next);
 
-    fetchStreak(gameType)
-      .then((nextStreak) => {
-        if (!ignore) setStreak(nextStreak);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
+      if (next === 0) clearInterval(interval);
+    }, ROUND_TICK_MS);
 
-    return () => {
-      ignore = true;
-    };
-  }, [props.gameType, round.game_type]);
+    return () => clearInterval(interval);
+  }, [round.created_at]);
 
   React.useEffect(() => {
-    if (
-      !isRoundComplete ||
-      round.id === "" ||
-      round.id !== props.roundId ||
-      judgeResult ||
-      judgeState.status === "error"
-    ) {
-      return;
-    }
+    if (!needsJudging) return;
 
     let ignore = false;
 
     const timeoutId = setTimeout(async () => {
       try {
-        const result = await judgeRound(round.id);
+        const judged = await judgeRound(roundId);
 
-        if (ignore) return;
-
-        setJudgeState({
-          status: "ready",
-          result: result.results,
-          error: "",
-        });
+        if (!ignore) setJudgeState({ status: "ready", results: judged, error: "" });
       } catch (error) {
         console.log(error);
 
         if (ignore) return;
 
-        const message =
-          error instanceof Error ? error.message : "Unable to judge.";
-
-        setJudgeState({
-          status: "error",
-          result: null,
-          error: message,
-        });
+        setJudgeState({ status: "error", results: null, error: getErrorMessage(error, "Unable to judge.") });
       }
     }, JUDGE_DEBOUNCE_MS);
 
@@ -292,17 +155,16 @@ export const GameProvider = (
       ignore = true;
       clearTimeout(timeoutId);
     };
-  }, [isRoundComplete, judgeResult, judgeState.status, props.roundId, round.id]);
-
+  }, [needsJudging, roundId]);
 
   React.useEffect(() => {
-    if (!props.roundId || !isRoundComplete) return;
+    if (!isRoundComplete) return;
 
     let ignore = false;
 
     const timeoutId = setTimeout(async () => {
       try {
-        const latestRound = await fetchLatestRound(round.game_type || props.gameType);
+        const latestRound = await fetchLatestRound(gameType);
 
         if (!ignore) setLatestRoundId(latestRound.id);
       } catch (error) {
@@ -314,92 +176,23 @@ export const GameProvider = (
       ignore = true;
       clearTimeout(timeoutId);
     };
-  }, [isRoundComplete, props.gameType, props.roundId, round.game_type, round.id]);
-
-  React.useEffect(() => {
-    if (!round.created_at) return;
-
-    const updateTime = () => {
-      const remaining = Math.max(
-        0,
-        new Date(round.created_at).getTime() + ROUND_DURATION_MS - Date.now(),
-      );
-
-      setMinutes(Math.floor(remaining / 60000));
-      setSeconds(Math.floor((remaining % 60000) / 1000));
-      setIsRoundComplete(remaining <= 0);
-    };
-
-    const timeoutId = setTimeout(updateTime, 0);
-    const interval = setInterval(updateTime, ROUND_TICK_MS);
-
-    return () => {
-      clearTimeout(timeoutId);
-      clearInterval(interval);
-    };
-  }, [round.created_at]);
-
-  React.useEffect(() => {
-    if (bet.id !== "" || round.id === "") return;
-
-    let ignore = false;
-
-    const getLatestBet = async () => {
-      try {
-        const searchParams = {
-          round_id: round.id,
-        };
-
-        const query = new URLSearchParams(searchParams).toString();
-
-        const response = await fetch(`/api/bet?${query}`, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-
-        const resolve: GetBetApiResponse = await response.json();
-
-        if (!resolve.success) {
-          throw new Error(resolve.data.message);
-        }
-
-        const { bet: latestBet } = resolve.data;
-
-        if (!latestBet || ignore) return;
-
-        handleBetPlaced(latestBet);
-      } catch (error) {
-        console.log(error);
-      }
-    };
-
-    getLatestBet();
-
-    return () => {
-      ignore = true;
-    };
-  }, [bet.id, handleBetPlaced, round.id]);
+  }, [gameType, isRoundComplete]);
 
   return (
     <GameContext.Provider
       value={{
-        round: { ...round, minutes, seconds, isRoundComplete },
-        bet: { ...bet, selectedAlgorithm, selectedStake, betLocked },
+        round: { ...round, secondsLeft, isRoundComplete },
+        bet: { selectedAlgorithm, selectedStake, betLocked, isSelectionDisabled },
         latestRoundId,
-        isRoundLoading,
-        judgeResult,
-        isJudging,
-        judgeError,
+        results,
+        isJudging: needsJudging,
+        judgeError: results ? "" : judgeState.error,
         retryJudge,
         handleSettleRound,
-        retrySettle,
         isSettling,
-        isSettled,
         settleError,
-        handleSelect,
-        handleSelectedStake,
+        handleSelect: setSelectedAlgorithm,
+        handleSelectedStake: setSelectedStake,
         handleBetPlaced,
         streak,
       }}
@@ -407,14 +200,4 @@ export const GameProvider = (
       {props.children}
     </GameContext.Provider>
   );
-};
-
-export const useGame = () => {
-  const context = React.useContext(GameContext);
-
-  if (!context) {
-    throw new Error("Can't use game context");
-  }
-
-  return context;
 };

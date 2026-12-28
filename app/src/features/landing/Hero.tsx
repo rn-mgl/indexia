@@ -1,7 +1,23 @@
 import Link from "next/link";
 import Logo from "@/components/global/Logo";
-import SortingAnimation from "@/components/sorting/SortingAnimation";
+import PlayCreditsBadge from "@/components/global/PlayCreditsBadge";
+import SortingPreview from "@/components/sorting/SortingPreview";
+import { GAMES } from "@/configs/game.config";
+import { MAZE_ALGORITHM_OPTIONS } from "@/configs/maze.config";
+import { SEARCH_ALGORITHM_OPTIONS } from "@/configs/search.config";
 import { SORTING_ALGORITHM_OPTIONS } from "@/configs/sorting.config";
+
+const MULTIPLIERS = [
+  ...SORTING_ALGORITHM_OPTIONS,
+  ...Object.values(SEARCH_ALGORITHM_OPTIONS).flat(),
+  ...Object.values(MAZE_ALGORITHM_OPTIONS).flat(),
+].map((option) => option.multiplier);
+
+const STATS = [
+  { label: "per round", value: "5 min" },
+  { label: "game modes", value: GAMES.length },
+  { label: "top payout", value: `${Math.max(...MULTIPLIERS)}×` },
+];
 
 const Hero = () => {
   const algorithmCards = SORTING_ALGORITHM_OPTIONS.map((option) => (
@@ -13,7 +29,14 @@ const Hero = () => {
         <p className="font-header font-medium text-text">{option.label}</p>
       </div>
 
-      <div className="w-full max-w-56"><SortingAnimation algorithm={option.id} /></div>
+      <div className="w-full max-w-56"><SortingPreview algorithm={option.id} /></div>
+    </div>
+  ));
+
+  const stats = STATS.map((stat) => (
+    <div key={stat.label} className="flex items-start justify-start flex-col text-text">
+      <p className="font-mono text-lg">{stat.value}</p>
+      <p className="opacity-50 text-xs">{stat.label}</p>
     </div>
   ));
 
@@ -47,7 +70,7 @@ const Hero = () => {
             </p>
 
             <p className="text-sm text-text/50 font-light l-s:text-base">
-              Sorting races, Big-O blitz and bug hunts. Wager virtual credits on
+              Sorting, search and maze races. Wager virtual credits on
               programming algorithms and find out how good your instincts really
               are.
             </p>
@@ -88,27 +111,10 @@ const Hero = () => {
                         justify-between relative t:justify-start gap-4 t:flex-row t:items-center"
         >
           <div className="flex flex-row items-center justify-between relative t:justify-start t:gap-8 w-full t:w-fit">
-            <div className="flex items-start justify-start flex-col text-text">
-              <p className="font-mono text-lg">52,901</p>
-              <p className="opacity-50 text-xs">rounds played today</p>
-            </div>
-
-            <div className="flex items-start justify-start flex-col text-text">
-              <p className="font-mono text-lg">4</p>
-              <p className="opacity-50 text-xs">game modes</p>
-            </div>
-
-            <div className="flex items-start justify-start flex-col text-text">
-              <p className="font-mono text-lg">8×</p>
-              <p className="opacity-50 text-xs">top payout</p>
-            </div>
+            {stats}
           </div>
 
-          <div className="border border-text/30 w-fit p-1 rounded-md px-2">
-            <p className="text-accent font-mono text-xs text-nowrap">
-              Play credits only
-            </p>
-          </div>
+          <PlayCreditsBadge />
         </div>
       </div>
 

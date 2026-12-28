@@ -1,3 +1,5 @@
+import type { PlaybackOptions } from "@/interfaces/playback.interface";
+
 export interface SortFrame {
   readonly values: readonly number[];
   readonly activeIndices: readonly number[];
@@ -17,25 +19,28 @@ export type SortingAlgorithm = (
 export type SortingAlgorithmId =
   | "quick_sort"
   | "insertion_sort"
-  | "selection_sort"
-  | "bubble_sort";
+  | "double_selection_sort"
+  | "comb_sort";
 
-export interface SortingAlgorithmOption {
-  id: SortingAlgorithmId;
-  label: string;
-  complexity: string;
-  multiplier: number;
+export interface SortingAnimationProps extends PlaybackOptions<SortFrame> {
+  doneColorClassName?: string;
 }
 
-export interface SortingAnimationProps {
-  algorithm: SortingAlgorithmId;
-  initialValues?: readonly number[];
-  frames?: readonly SortFrame[];
-  durationMs?: number;
-  stepMs?: number;
-  pauseMs?: number;
-  paused?: boolean;
-  loop?: boolean;
-  onFinish?: () => void;
-  doneColorClassName?: string;
+export interface SortingRoundInput {
+  readonly array: readonly number[];
+  readonly algorithms: readonly SortingAlgorithmId[];
+}
+
+export interface SortingAlgorithmResult {
+  readonly algorithm: SortingAlgorithmId;
+  readonly duration_ms: number;
+  readonly frames: readonly SortFrame[];
+}
+
+export interface SortingJudgeResult {
+  readonly game_type: "sorting_showdown";
+  readonly input: SortingRoundInput;
+  readonly algorithms: readonly SortingAlgorithmResult[];
+  readonly winner: SortingAlgorithmId;
+  readonly settled_at?: string;
 }

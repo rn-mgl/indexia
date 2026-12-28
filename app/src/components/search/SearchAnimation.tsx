@@ -1,23 +1,8 @@
 "use client";
 
 import React from "react";
-import type { SearchFrame, SearchTreeNode } from "@/interfaces/search.interface";
-
-interface Props {
-  tree: readonly SearchTreeNode[];
-  rootId: string;
-  targetId: string;
-  frames?: readonly SearchFrame[];
-  durationMs?: number;
-  paused?: boolean;
-  loop?: boolean;
-  onFinish?: () => void;
-  doneColorClassName?: string;
-  showValues?: boolean;
-  className?: string;
-}
-
-type PositionedNode = SearchTreeNode & { x: number; y: number };
+import { useFramePlayback } from "@/hooks/playback.hook";
+import type { PositionedNode, SearchAnimationProps, SearchTreeNode } from "@/interfaces/search.interface";
 
 const layoutTree = (tree: readonly SearchTreeNode[], rootId: string): PositionedNode[] => {
   const byId = new Map(tree.map((node) => [node.id, node]));
@@ -62,114 +47,84 @@ const layoutTree = (tree: readonly SearchTreeNode[], rootId: string): Positioned
   });
 };
 
-export default function SearchAnimation(props: Props) {
-  const { tree, rootId, targetId, frames = [], durationMs = 1600, paused = false, loop = false, onFinish, doneColorClassName, showValues = true, className } = props;
-  const [playback, setPlayback] = React.useState({ key: "", frameIndex: 0 });
-  const finishedRef = React.useRef(false);
-  const playbackKey = `${rootId}:${targetId}:${frames.length}:${durationMs}`;
-
-  const frameCount = Math.max(frames.length, 1);
-  const stepMs = Math.max(40, Math.round(durationMs / frameCount));
-  const frameIndex = playback.key === playbackKey ? playback.frameIndex : 0;
-  const clampedIndex = Math.min(frameIndex, Math.max(frames.length - 1, 0));
-  const frame = frames[clampedIndex];
-  const isDone = frames.length > 0 && clampedIndex >= frames.length - 1;
-
-  React.useEffect(() => {
-    finishedRef.current = false;
-  }, [playbackKey]);
-
-  React.useEffect(() => {
-    if (paused) return;
-
-    if (frames.length === 0) {
-      if (finishedRef.current) return;
-      finishedRef.current = true;
-      onFinish?.();
-      return;
-    }
-
-    if (isDone && !loop) {
-      if (finishedRef.current) return;
-      finishedRef.current = true;
-      onFinish?.();
-      return;
-    }
-
-    const timeoutId = setTimeout(() => {
-      setPlayback((prev) => {
-        const current = prev.key === playbackKey ? prev.frameIndex : 0;
-        const next = current + 1;
-        if (next >= frames.length) return { key: playbackKey, frameIndex: loop ? 0 : current };
-        return { key: playbackKey, frameIndex: next };
-      });
-    }, stepMs);
-
-    return () => clearTimeout(timeoutId);
-  }, [paused, frames, isDone, loop, onFinish, stepMs, frameIndex, playbackKey]);
+const SearchAnimation = (props: SearchAnimationProps) => {
+  const { tree, rootId, targetId, doneColorClassName = "bg-primary", showValues = true } = props;
+  const { frame, isLastFrame } = useFramePlayback(props);
 
   const positioned = React.useMemo(() => layoutTree(tree, rootId), [tree, rootId]);
-  const byId = React.useMemo(() => new Map(positioned.map((n) => [n.id, n])), [positioned]);
+  const parentByChildId = React.useMemo(() => {
+    const parents = new Map<string, PositionedNode>();
 
-  const visited = new Set(frame?.visited_ids ?? []);
-  const frontier = new Set(frame?.frontier_ids ?? []);
-  const path = new Set(frame?.path_ids ?? []);
-  const current = frame?.current_id ?? null;
-  const found = frame?.found ?? false;
-  const doneNodeClass = doneColorClassName ?? "bg-[#A3FF12]";
+    for (const node of positioned) {
+      if (node.left_id) parents.set(node.left_id, node);
+      if (node.right_id) parents.set(node.right_id, node);
+    }
 
-  const edges = positioned.flatMap((node) => {
-    const children = [node.left_id, node.right_id].filter(Boolean) as string[];
-    return children.flatMap((childId) => {
-      const child = byId.get(childId);
-      if (!child) return [];
-      const active = path.has(node.id) && path.has(child.id);
-      return [
-        <line
-          key={`${node.id}-${childId}`}
-          x1={node.x}
-          y1={node.y}
-          x2={child.x}
-          y2={child.y}
-          stroke={active ? (found && isDone ? "#FFB547" : "#00D9F5") : "#3B4560"}
-          strokeWidth={active ? 1.4 : 0.7}
-        />,
-      ];
-    });
+    return parents;
+  }, [positioned]);
+
+  const visited = new Set(frame.visited_ids);
+  const frontier = new Set(frame.frontier_ids);
+  const path = new Set(frame.path_ids);
+  const current = frame.current_id;
+  const isDone = frame.found && isLastFrame;
+
+  const edges = positioned.map((node) => {
+    const parent = parentByChildId.get(node.id);
+    if (!parent) return null;
+
+    const isActive = path.has(parent.id) && path.has(node.id);
+    const activeColor = isDone ? "stroke-accent" : "stroke-secondary";
+
+    return (
+      <line
+        key={node.id}
+        x1={parent.x}
+        y1={parent.y}
+        x2={node.x}
+        y2={node.y}
+        className={isActive ? activeColor : "stroke-muted"}
+        strokeWidth={isActive ? 1.4 : 0.7}
+      />
+    );
+  });
+
+  const nodes = positioned.map((node) => {
+    const isTarget = node.id === targetId;
+    const isCurrent = node.id === current;
+    const isPath = path.has(node.id);
+    const isVisited = visited.has(node.id);
+    const isFrontier = frontier.has(node.id);
+    const isFoundNode = isDone && isTarget && isPath;
+
+    let cls = "bg-muted border-text/20 text-text/70";
+    if (isFoundNode) cls = `${doneColorClassName} border-transparent text-background`;
+    else if (isCurrent) cls = "bg-secondary border-secondary text-background";
+    else if (isTarget) cls = "bg-accent/30 border-accent text-accent";
+    else if (isPath && isDone) cls = "bg-accent/60 border-accent text-background";
+    else if (isVisited) cls = "bg-primary/70 border-primary/40 text-background";
+    else if (isFrontier) cls = "bg-secondary/25 border-secondary/50 text-text";
+
+    return (
+      <div
+        key={node.id}
+        className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border flex items-center justify-center text-[0.42rem] leading-none font-mono transition-colors duration-150 ${cls}`}
+        style={{ left: `${node.x}%`, top: `${node.y}%`, width: "0.95rem", height: "0.95rem" }}
+        title={`value ${node.value}${isTarget ? " (target)" : ""}`}
+      >
+        {showValues ? node.value : null}
+      </div>
+    );
   });
 
   return (
-    <div className={`relative w-full rounded-md bg-background/40 overflow-hidden ${className ?? "aspect-[3/1]"}`}>
+    <div className="relative w-full rounded-md bg-background/40 overflow-hidden aspect-3/1">
       <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
         {edges}
       </svg>
-      {positioned.map((node) => {
-        const isTarget = node.id === targetId;
-        const isCurrent = node.id === current;
-        const isPath = path.has(node.id);
-        const isVisited = visited.has(node.id);
-        const isFrontier = frontier.has(node.id);
-        const isFoundNode = found && isDone && node.id === targetId && isPath;
-
-        let cls = "bg-[#3B4560] border-text/20 text-text/70";
-        if (isFoundNode) cls = `${doneNodeClass} border-transparent text-background`;
-        else if (isCurrent) cls = "bg-secondary border-secondary text-background";
-        else if (isTarget) cls = "bg-accent/30 border-accent text-accent";
-        else if (isPath && isDone && found) cls = "bg-accent/60 border-accent text-background";
-        else if (isVisited) cls = "bg-primary/70 border-primary/40 text-background";
-        else if (isFrontier) cls = "bg-secondary/25 border-secondary/50 text-text";
-
-        return (
-          <div
-            key={node.id}
-            className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border flex items-center justify-center text-[0.42rem] leading-none font-mono transition-colors duration-150 ${cls}`}
-            style={{ left: `${node.x}%`, top: `${node.y}%`, width: "0.95rem", height: "0.95rem" }}
-            title={`value ${node.value}${isTarget ? " (target)" : ""}`}
-          >
-            {showValues ? node.value : null}
-          </div>
-        );
-      })}
+      {nodes}
     </div>
   );
-}
+};
+
+export default SearchAnimation;

@@ -1,15 +1,19 @@
 import { ROUND_DURATION_MS } from "@/configs/round.config";
-import type {
-  BaseRound,
-  GetRoundApiResponse,
-} from "@/src/interfaces/round.interface";
+import type { BaseRound } from "@/interfaces/round.interface";
+import { requestApi } from "@/utils/api.util";
 
-// Keep the countdown readable even if the backend sends negative values.
-export const formatRoundTime = (minutes: number, seconds: number) => {
-  const safeMinutes = Math.max(0, minutes);
-  const safeSeconds = Math.max(0, seconds);
+export const formatRoundTime = (secondsLeft: number) => {
+  const minutes = Math.floor(secondsLeft / 60);
+  const seconds = secondsLeft % 60;
 
-  return `${String(safeMinutes).padStart(2, "0")} : ${String(safeSeconds).padStart(2, "0")}`;
+  return `${String(minutes).padStart(2, "0")} : ${String(seconds).padStart(2, "0")}`;
+};
+
+// Rounded up, so it only reaches zero once the round is really over.
+export const getSecondsLeft = (createdAt: string) => {
+  const remaining = new Date(createdAt).getTime() + ROUND_DURATION_MS - Date.now();
+
+  return Math.max(0, Math.ceil(remaining / 1000));
 };
 
 export const isRoundInCurrentWindow = (
@@ -29,39 +33,18 @@ export const isRoundInCurrentWindow = (
   return currentWindowStart === roundWindowStart;
 };
 
-export const fetchLatestRound = async (gameType?: string): Promise<BaseRound> => {
-  const params = gameType ? `?game_type=${encodeURIComponent(gameType)}` : "";
-  const response = await fetch(`/api/round${params}`, {
-    method: "GET",
-    cache: "no-store",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
+export const fetchLatestRound = async (gameType: string): Promise<BaseRound> => {
+  const { round } = await requestApi<{ round: BaseRound }>(
+    `/api/round?game_type=${encodeURIComponent(gameType)}`,
+  );
 
-  const resolve: GetRoundApiResponse = await response.json();
-
-  if (!resolve.success) {
-    throw new Error(resolve.data.message);
-  }
-
-  return resolve.data.round;
+  return round;
 };
 
 export const fetchRoundById = async (id: string): Promise<BaseRound> => {
-  const response = await fetch(`/api/round/${id}`, {
-    method: "GET",
-    cache: "no-store",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
+  const { round } = await requestApi<{ round: BaseRound }>(`/api/round/${id}`);
 
-  const resolve: GetRoundApiResponse = await response.json();
-
-  if (!resolve.success) {
-    throw new Error(resolve.data.message);
-  }
-
-  return resolve.data.round;
+  return round;
 };
+
+export const formatDuration = (durationMs: number) => `${durationMs.toFixed(3)}ms`;

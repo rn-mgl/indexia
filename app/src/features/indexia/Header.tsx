@@ -1,38 +1,28 @@
 "use client";
 
-import React from "react";
 import Logo from "@/components/global/Logo";
 import { useRouter } from "next/navigation";
-import { LogoutApiResponse } from "@/interfaces/auth.interface";
-import { useUser } from "@/contexts/UserProvider";
+import { useUser } from "@/hooks/user.hook";
+import { getErrorMessage, requestApi } from "@/utils/api.util";
+import { notify } from "@/utils/toast.util";
 
-const Header = (props: { streak?: number }) => {
+const Header = () => {
   const router = useRouter();
   const { displayedCredits, isLoading } = useUser();
 
   const logout = async () => {
     try {
-      const response = await fetch(`/api/auth/logout`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      const resolve: LogoutApiResponse = await response.json();
-
-      if (!resolve.success) {
-        throw new Error(resolve.data.message);
-      }
+      await requestApi("/api/auth/logout", "POST");
 
       router.push("/");
     } catch (error) {
       console.log(error);
+      notify.error({ title: "Couldn't sign out", message: getErrorMessage(error, "Please try again.") });
     }
   };
 
   return (
-    <div className="w-full flex flex-col ">
+    <div className="w-full flex flex-col">
       <div className="w-full flex flex-row items-center justify-between text-sm p-4 l-s:text-base gap-4">
         <Logo />
 
@@ -42,24 +32,11 @@ const Header = (props: { streak?: number }) => {
       </div>
       <div className="w-full flex flex-col items-start justify-between text-sm p-4 l-s:text-base gap-4">
         <div className="flex flex-row items-center justify-between gap-4 font-body l-s:text-sm">
-          {typeof props.streak === "number" && (
-            <div className="p-2 rounded-lg border-text/10 border bg-surface text-white flex flex-row gap-2 items-center">
-              <p>🔥</p>
-
-              <div className="font-body leading-4">
-                <p className="text-text/50 text-[0.6rem] tracking-widest">
-                  STREAK
-                </p>
-                <p className="font-bold tabular-nums">{props.streak}</p>
-              </div>
-            </div>
-          )}
-
-          <div className="p-2 rounded-lg border-text/10 border bg-surface text-white flex flex-row gap-2 items-center">
+          <div className="p-2 rounded-lg border-text/10 border bg-surface text-text flex flex-row gap-2 items-center">
             <p>🪙</p>
 
             <div className="font-body leading-4">
-              <p className="text-text/50 text-[0.6rem] tracking-widest">
+              <p className="text-text/50 text-xs tracking-widest">
                 CREDITS
               </p>
               <p className="font-bold tabular-nums">
