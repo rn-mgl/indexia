@@ -1,7 +1,18 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { env } from "@/configs/env.config";
+import { SITE_NAME } from "@/configs/site.config";
 import Hero from "@/features/landing/Hero";
+
+export const metadata: Metadata = {
+  title: `${SITE_NAME} | Bet on Algorithm Races`,
+  description:
+    "Watch algorithms race in real time. Bet play credits on sorting and search showdowns, then see the winner revealed on Indexia.",
+  alternates: {
+    canonical: "/",
+  },
+};
 
 export default async function Home() {
   const cookieStore = await cookies();

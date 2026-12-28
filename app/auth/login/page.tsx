@@ -1,6 +1,19 @@
+import type { Metadata } from "next";
 import LoginForm from "@/app/src/components/auth/login/LoginForm";
 import Logo from "@/app/src/components/global/Logo";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Sign In",
+  description: "Sign in to Indexia to place bets, track your streak, and join algorithm races.",
+  alternates: {
+    canonical: "/auth/login",
+  },
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 const Login = () => {
   return (
@@ -78,13 +91,8 @@ const Login = () => {
                 </p>
               </div>
 
-              <LoginForm />
-
-              <div className="font-body text-text/50 text-xs font-light w-full text-center">
-                New here?{" "}
-                <Link href="/auth/register" className="text-primary font-bold">
-                  Create an account
-                </Link>
+              <div className="flex flex-col gap-4 w-full items-start justify-center">
+                <LoginForm />
               </div>
             </div>
           </div>

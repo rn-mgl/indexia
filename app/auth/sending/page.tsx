@@ -1,7 +1,20 @@
+import type { Metadata } from "next";
 import ResendForm from "@/app/src/components/auth/sending/ResendForm";
 import Logo from "@/app/src/components/global/Logo";
 import Link from "next/link";
 import React from "react";
+
+export const metadata: Metadata = {
+  title: "Verify Your Email",
+  description: "Confirm your email address to activate your Indexia account.",
+  alternates: {
+    canonical: "/auth/sending",
+  },
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 const Sending = () => {
   return (
@@ -78,8 +91,11 @@ const Sending = () => {
             <ResendForm />
 
             <div>
-              <p className="text-text/50 font-light font-body text-xs">
-                Enter your email to resend
+              <p className="text-xs text-text/30 font-light font-body">
+                Already verified?{" "}
+                <Link href="/auth/login" className="text-primary font-normal">
+                  Sign in
+                </Link>
               </p>
             </div>
           </div>

@@ -1,7 +1,20 @@
+import type { Metadata } from "next";
 import RegisterForm from "@/app/src/components/auth/register/RegisterForm";
 import Logo from "@/app/src/components/global/Logo";
 import Link from "next/link";
 import React from "react";
+
+export const metadata: Metadata = {
+  title: "Create Account",
+  description: "Create your Indexia account and start betting play credits on algorithm races.",
+  alternates: {
+    canonical: "/auth/register",
+  },
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 const Register = async () => {
   return (
@@ -79,28 +92,8 @@ const Register = async () => {
                 </p>
               </div>
 
-              <RegisterForm />
-
-              <div className="w-full flex flex-row gap-2 items-center justify-center text-text/50 text-xs font-body font-light">
-                <div className="w-full border border-text/10 h-0" />
-                <p>or</p>
-                <div className="w-full border border-text/10 h-0" />
-              </div>
-
-              <div className="flex flex-row items-center justify-between gap-2">
-                <button className="w-full border-text/10 bg-surface p-2 rounded-lg text-text text-xs font-body border">
-                  GitHub
-                </button>
-                <button className="w-full border-text/10 bg-surface p-2 rounded-lg text-text text-xs font-body border">
-                  Google
-                </button>
-              </div>
-
-              <div className="font-body text-text/50 text-xs font-light w-full text-center">
-                Already have an account?{" "}
-                <Link href="/auth/login" className="text-primary font-bold">
-                  Sign in
-                </Link>
+              <div className="flex flex-col gap-4 w-full items-start justify-center">
+                <RegisterForm />
               </div>
             </div>
           </div>

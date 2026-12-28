@@ -1,6 +1,19 @@
+import type { Metadata } from "next";
 import VerifyForm from "@/app/src/components/auth/verify/VerifyForm";
 import Logo from "@/app/src/components/global/Logo";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Confirm Email",
+  description: "Confirm your email address to finish setting up your Indexia account.",
+  alternates: {
+    canonical: "/auth/verify",
+  },
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 const Verify = async ({ params }: { params: Promise<{ token?: string }> }) => {
   const token = (await params).token || "";
