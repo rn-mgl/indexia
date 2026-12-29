@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   },
 };
 
+const HEADER_LINK = { href: "/auth/login", label: "Sign in" };
+
 const POINTS = [
   "No card, no real money",
   "Sorting, search and maze races",
@@ -19,7 +21,7 @@ const POINTS = [
 
 const Register = () => {
   return (
-    <AuthShell headline="Start with" highlight="200 free credits." points={POINTS} showSignIn>
+    <AuthShell headline="Start with" highlight="200 free credits." points={POINTS} headerLink={HEADER_LINK}>
       <AuthHeading
         title="Create your account"
         description="Free to play. Takes about ten seconds."

@@ -47,9 +47,9 @@ const AuthShell = (props: React.PropsWithChildren<AuthShellProps>) => {
               Back
             </Link>
 
-            {props.showSignIn && (
-              <Link href="/auth/login" className="text-text/50 font-body text-xs l-s:text-sm">
-                Sign in
+            {props.headerLink && (
+              <Link href={props.headerLink.href} className="text-text/50 font-body text-xs l-s:text-sm">
+                {props.headerLink.label}
               </Link>
             )}
           </div>
