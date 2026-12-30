@@ -2,15 +2,23 @@ import Link from "next/link";
 import Logo from "@/components/global/Logo";
 import PlayCreditsBadge from "@/components/global/PlayCreditsBadge";
 import SortingPreview from "@/components/sorting/SortingPreview";
+import { FLEET_ALGORITHM_OPTIONS } from "@/configs/fleet.config";
 import { GAMES } from "@/configs/game.config";
 import { MAZE_ALGORITHM_OPTIONS } from "@/configs/maze.config";
+import { ROUTE_ALGORITHM_OPTIONS } from "@/configs/route.config";
 import { SEARCH_ALGORITHM_OPTIONS } from "@/configs/search.config";
+import { SNAKE_ALGORITHM_OPTIONS } from "@/configs/snake.config";
 import { SORTING_ALGORITHM_OPTIONS } from "@/configs/sorting.config";
+import { TILES_ALGORITHM_OPTIONS } from "@/configs/tiles.config";
 
 const MULTIPLIERS = [
   ...SORTING_ALGORITHM_OPTIONS,
   ...Object.values(SEARCH_ALGORITHM_OPTIONS).flat(),
   ...Object.values(MAZE_ALGORITHM_OPTIONS).flat(),
+  ...SNAKE_ALGORITHM_OPTIONS,
+  ...FLEET_ALGORITHM_OPTIONS,
+  ...TILES_ALGORITHM_OPTIONS,
+  ...ROUTE_ALGORITHM_OPTIONS,
 ].map((option) => option.multiplier);
 
 const STATS = [
@@ -70,9 +78,9 @@ const Hero = () => {
             </p>
 
             <p className="text-sm text-text/50 font-light l-s:text-base">
-              Sorting, search and maze races. Wager virtual credits on
-              programming algorithms and find out how good your instincts really
-              are.
+              Sorting races, maze escapes, snakes, sea battles and 2048. Wager
+              virtual credits on programming algorithms and find out how good
+              your instincts really are.
             </p>
 
             <div className="flex flex-row items-center gap-4 font-body text-sm font-medium t:max-w-(--breakpoint-m-s)">

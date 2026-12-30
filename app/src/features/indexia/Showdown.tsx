@@ -17,11 +17,13 @@ const REPLAY_RANGE_MS = 900;
 // Everything the games share: betting, replay timing, winner reveal and
 // settlement. Each game supplies its copy, its metric and its animation.
 const Showdown = <Input, Result extends RaceResult>(props: ShowdownProps<Input, Result>) => {
-  const { options, results, getMetric } = props;
+  const { options, results, getMetric, raceMs } = props;
   const game = useGame();
   const { round, bet } = game;
 
   const [finishedIds, setFinishedIds] = React.useState<string[]>([]);
+  // Replays can end in the same tick, before the state above has updated.
+  const finishedRef = React.useRef(new Set<string>());
 
   if (game.isJudging) return <ShowdownJudging message={props.judgingMessage} />;
   if (game.judgeError && !results) return <ShowdownError message={game.judgeError} onRetry={game.retryJudge} />;
@@ -29,13 +31,23 @@ const Showdown = <Input, Result extends RaceResult>(props: ShowdownProps<Input, 
   const { isSelectionDisabled } = bet;
   const selectedOption = options.find((option) => option.id === bet.selectedAlgorithm) ?? null;
   const winnerOption = options.find((option) => option.id === results?.winner);
-  const isWinnerFinished = results !== null && finishedIds.includes(results.winner);
 
-  const metrics = results?.algorithms.map(getMetric) ?? [];
+  // The replays that have to end before the winner is shown.
+  const decidingIds = (() => {
+    if (!results) return [];
+    return raceMs ? results.algorithms.map(({ algorithm }) => algorithm) : [results.winner];
+  })();
+  const isWinnerShown = results !== null && decidingIds.every((id) => finishedIds.includes(id));
+
+  const metrics = getMetric ? (results?.algorithms.map(getMetric) ?? []) : [];
   const minMetric = Math.min(...metrics);
   const metricRange = Math.max(Math.max(...metrics) - minMetric, 0.001);
+  const maxFrameCount = Math.max(1, ...(results?.algorithms.map(({ frames }) => frames.length) ?? []));
 
-  const getLoserReplayMs = (result: Result) => {
+  const getReplayMs = (result: Result) => {
+    if (raceMs) return Math.round((raceMs * result.frames.length) / maxFrameCount);
+    if (!getMetric || result.algorithm === results?.winner) return WINNER_REPLAY_MS;
+
     const distance = (getMetric(result) - minMetric) / metricRange;
 
     return Math.round(WINNER_REPLAY_MS + MIN_LEAD_MS + distance * REPLAY_RANGE_MS);
@@ -44,14 +56,17 @@ const Showdown = <Input, Result extends RaceResult>(props: ShowdownProps<Input, 
   const handleFinish = (algorithmId: string) => {
     if (!results) return;
 
-    setFinishedIds((previous) => [...previous, algorithmId]);
+    finishedRef.current.add(algorithmId);
+    setFinishedIds([...finishedRef.current]);
 
     // Credits would give the result away, so settle once the winner is shown.
-    if (algorithmId === results.winner) game.handleSettleRound();
+    const isLastDecider =
+      decidingIds.includes(algorithmId) && decidingIds.every((id) => finishedRef.current.has(id));
+    if (isLastDecider) game.handleSettleRound();
   };
 
   const roundSummary = (() => {
-    if (isWinnerFinished) return `Winner: ${winnerOption?.label ?? results.winner}`;
+    if (isWinnerShown) return `Winner: ${winnerOption?.label ?? results.winner}`;
     if (results) return "Replaying the race...";
     return props.summary;
   })();
@@ -61,13 +76,13 @@ const Showdown = <Input, Result extends RaceResult>(props: ShowdownProps<Input, 
     const isFinished = finishedIds.includes(option.id);
     const isSelected = option.id === selectedOption?.id;
     const isWinner = option.id === results?.winner;
-    const isWinnerRevealed = isWinner && isFinished;
+    const isWinnerRevealed = isWinner && isWinnerShown;
 
     const animation = results && result ? (
       props.renderAnimation({
         input: results.input,
         result,
-        durationMs: isWinner ? WINNER_REPLAY_MS : getLoserReplayMs(result),
+        durationMs: getReplayMs(result),
         isWinner,
         onFinish: () => handleFinish(option.id),
       })
@@ -96,7 +111,7 @@ const Showdown = <Input, Result extends RaceResult>(props: ShowdownProps<Input, 
 
         <div className="w-full flex flex-row items-center justify-between gap-2">
           <p className="font-mono text-xs text-text/40">{option.description}</p>
-          {result && isFinished && (
+          {result && isFinished && props.formatMetric && (
             <p className="font-mono text-xs text-text/50 text-nowrap">{props.formatMetric(result)}</p>
           )}
         </div>

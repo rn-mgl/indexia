@@ -31,6 +31,30 @@ export const GAMES = [
     description:
       "Pick the pathfinder that reaches the goal exploring the fewest cells.",
   },
+  {
+    id: "snake_pit",
+    name: "Snake Pit",
+    description:
+      "Four snakes chase the same food. Pick the one that grows the longest.",
+  },
+  {
+    id: "sink_the_fleet",
+    name: "Sink the Fleet",
+    description:
+      "Pick the gunner that sinks the hidden fleet in the fewest shots.",
+  },
+  {
+    id: "tiles_2048",
+    name: "2048 Rush",
+    description:
+      "Pick the bot that scores the most in a short game of 2048.",
+  },
+  {
+    id: "road_trip",
+    name: "Road Trip",
+    description:
+      "Pick the planner that finds the shortest loop through every city.",
+  },
 ] as const satisfies readonly GameOption[];
 
 export const getGameName = (gameType: string) => {

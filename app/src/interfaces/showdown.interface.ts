@@ -3,6 +3,7 @@ import type { AlgorithmOption } from "@/interfaces/game.interface";
 
 export interface RaceResult {
   readonly algorithm: string;
+  readonly frames: readonly unknown[];
 }
 
 export interface ShowdownAnimation<Input, Result> {
@@ -13,7 +14,22 @@ export interface ShowdownAnimation<Input, Result> {
   onFinish: () => void;
 }
 
-export interface ShowdownProps<Input, Result extends RaceResult> {
+// Speed games end the winner's replay first and rank the rest by their metric.
+interface MetricPace<Result> {
+  getMetric: (result: Result) => number;
+  formatMetric: (result: Result) => string;
+  raceMs?: never;
+}
+
+// Score games play on one shared clock, a frame at a time for everyone. The
+// longest replay takes raceMs, and the winner is only known once all are done.
+interface ClockPace {
+  raceMs: number;
+  getMetric?: never;
+  formatMetric?: never;
+}
+
+interface BaseShowdownProps<Input, Result extends RaceResult> {
   options: readonly AlgorithmOption[];
   results: {
     readonly input: Input;
@@ -25,7 +41,8 @@ export interface ShowdownProps<Input, Result extends RaceResult> {
   description: string;
   summary: string;
   judgingMessage: string;
-  getMetric: (result: Result) => number;
-  formatMetric: (result: Result) => string;
   renderAnimation: (animation: ShowdownAnimation<Input, Result>) => ReactNode;
 }
+
+export type ShowdownProps<Input, Result extends RaceResult> = BaseShowdownProps<Input, Result> &
+  (MetricPace<Result> | ClockPace);

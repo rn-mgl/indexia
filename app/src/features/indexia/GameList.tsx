@@ -110,7 +110,7 @@ const GameList = () => {
   });
 
   return (
-    <GameShell>
+    <GameShell showTabs>
       <div className="flex flex-col items-start justify-start gap-4 p-4 w-full h-auto">
         <div>
           <p className="font-header text-text text-2xl font-bold">Games</p>

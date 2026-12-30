@@ -44,6 +44,21 @@
   animation: fade-in 180ms ease-out both;
 }
 
+/* Opacity only: inside an SVG a pixel of movement is a whole board unit. */
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.appear {
+  animation: appear 300ms ease-out both;
+}
+
+.appear-late {
+  animation: appear 250ms ease-out 180ms both;
+}
+
 @keyframes toast-timer {
   from {
     width: 100%;

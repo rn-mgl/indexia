@@ -3,10 +3,7 @@
 import React from "react";
 import { useFramePlayback } from "@/hooks/playback.hook";
 import type { MazeAnimationProps } from "@/interfaces/maze.interface";
-
-// One path per layer keeps the DOM small while frames change quickly.
-const toCellPath = (indices: readonly number[], cols: number) =>
-  indices.map((index) => `M${index % cols} ${Math.floor(index / cols)}h1v1h-1z`).join("");
+import { toCellPath } from "@/utils/grid.util";
 
 const MazeAnimation = (props: MazeAnimationProps) => {
   const { cols, rows, walls, startIndex, goalIndex, doneColorClassName = "fill-primary", className = "aspect-19/9" } = props;

@@ -1,6 +1,10 @@
+import type { FleetJudgeResult } from "@/interfaces/fleet.interface";
 import type { MazeJudgeResult } from "@/interfaces/maze.interface";
+import type { RouteJudgeResult } from "@/interfaces/route.interface";
 import type { SearchJudgeResult } from "@/interfaces/search.interface";
+import type { SnakeJudgeResult } from "@/interfaces/snake.interface";
 import type { SortingJudgeResult } from "@/interfaces/sorting.interface";
+import type { TilesJudgeResult } from "@/interfaces/tiles.interface";
 
 export type RoundStatus =
   | "pending"
@@ -9,7 +13,14 @@ export type RoundStatus =
   | "completed"
   | "cancelled";
 
-export type RoundResults = SortingJudgeResult | SearchJudgeResult | MazeJudgeResult;
+export type RoundResults =
+  | SortingJudgeResult
+  | SearchJudgeResult
+  | MazeJudgeResult
+  | SnakeJudgeResult
+  | FleetJudgeResult
+  | TilesJudgeResult
+  | RouteJudgeResult;
 
 export interface BaseRound {
   id: string;
