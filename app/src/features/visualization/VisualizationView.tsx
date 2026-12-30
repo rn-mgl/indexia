@@ -2,21 +2,21 @@
 
 import React from "react";
 import Link from "next/link";
-import { VISUAL_FAMILIES, findAlgorithm } from "@/configs/visualization.config";
+import { findAlgorithm, VISUAL_FAMILIES } from "@/configs/visualization.config";
 import GameShell from "@/features/indexia/GameShell";
 import StepPlayer from "@/features/visualization/StepPlayer";
 import ValuesEditor from "@/features/visualization/ValuesEditor";
-import type { VisualAlgorithm, VisualRun } from "@/interfaces/visualization.interface";
+import type { NumberedRun, VisualizationProps, VisualizationViewProps, VisualRun } from "@/interfaces/visualization.interface";
 import { getErrorMessage } from "@/utils/api.util";
 import { clearValues, fetchRun, loadValues, saveValues } from "@/utils/visualization.util";
 
-const Visualization = (props: { algorithm: VisualAlgorithm }) => {
+const Visualization = (props: VisualizationProps) => {
   const { algorithm } = props;
   const { family, id } = algorithm;
   const { name: familyName, size } = VISUAL_FAMILIES[family];
 
   // A new number for every run restarts the player and refills the editor.
-  const [current, setCurrent] = React.useState<{ run: VisualRun; number: number } | null>(null);
+  const [current, setCurrent] = React.useState<NumberedRun | null>(null);
   const [isBusy, setIsBusy] = React.useState(true);
   const [error, setError] = React.useState("");
 
@@ -142,7 +142,7 @@ const Visualization = (props: { algorithm: VisualAlgorithm }) => {
   );
 };
 
-const VisualizationView = (props: { slug: string }) => {
+const VisualizationView = (props: VisualizationViewProps) => {
   const algorithm = findAlgorithm(props.slug);
 
   return algorithm ? <Visualization algorithm={algorithm} /> : null;

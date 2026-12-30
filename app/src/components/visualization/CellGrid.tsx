@@ -1,11 +1,4 @@
-import type { ReactNode } from "react";
-
-interface CellGridProps {
-  cols: number;
-  rows: number;
-  onSelect: (index: number) => void;
-  getCell: (index: number) => { label: string; className: string; content?: ReactNode; isDisabled?: boolean };
-}
+import type { CellGridProps } from "@/interfaces/visualization.interface";
 
 // A board that is edited by clicking its cells.
 const CellGrid = (props: CellGridProps) => (

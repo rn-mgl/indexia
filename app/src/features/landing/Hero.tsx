@@ -2,30 +2,8 @@ import Link from "next/link";
 import Logo from "@/components/global/Logo";
 import PlayCreditsBadge from "@/components/global/PlayCreditsBadge";
 import SortingPreview from "@/components/sorting/SortingPreview";
-import { FLEET_ALGORITHM_OPTIONS } from "@/configs/fleet.config";
-import { GAMES } from "@/configs/game.config";
-import { MAZE_ALGORITHM_OPTIONS } from "@/configs/maze.config";
-import { ROUTE_ALGORITHM_OPTIONS } from "@/configs/route.config";
-import { SEARCH_ALGORITHM_OPTIONS } from "@/configs/search.config";
-import { SNAKE_ALGORITHM_OPTIONS } from "@/configs/snake.config";
+import { LANDING_STATS } from "@/configs/landing.config";
 import { SORTING_ALGORITHM_OPTIONS } from "@/configs/sorting.config";
-import { TILES_ALGORITHM_OPTIONS } from "@/configs/tiles.config";
-
-const MULTIPLIERS = [
-  ...SORTING_ALGORITHM_OPTIONS,
-  ...Object.values(SEARCH_ALGORITHM_OPTIONS).flat(),
-  ...Object.values(MAZE_ALGORITHM_OPTIONS).flat(),
-  ...SNAKE_ALGORITHM_OPTIONS,
-  ...FLEET_ALGORITHM_OPTIONS,
-  ...TILES_ALGORITHM_OPTIONS,
-  ...ROUTE_ALGORITHM_OPTIONS,
-].map((option) => option.multiplier);
-
-const STATS = [
-  { label: "per round", value: "5 min" },
-  { label: "game modes", value: GAMES.length },
-  { label: "top payout", value: `${Math.max(...MULTIPLIERS)}×` },
-];
 
 const Hero = () => {
   const algorithmCards = SORTING_ALGORITHM_OPTIONS.map((option) => (
@@ -41,7 +19,7 @@ const Hero = () => {
     </div>
   ));
 
-  const stats = STATS.map((stat) => (
+  const stats = LANDING_STATS.map((stat) => (
     <div key={stat.label} className="flex items-start justify-start flex-col text-text">
       <p className="font-mono text-lg">{stat.value}</p>
       <p className="opacity-50 text-xs">{stat.label}</p>

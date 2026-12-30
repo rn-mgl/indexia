@@ -1,9 +1,5 @@
+import { TOAST_STYLES } from "@/configs/toast.config";
 import type { ToastCardProps } from "@/interfaces/toast.interface";
-
-const TOAST_STYLES = {
-  success: { emoji: "✅", line: "bg-primary", border: "border-primary/30", title: "text-primary" },
-  error: { emoji: "⚠️", line: "bg-danger", border: "border-danger/30", title: "text-danger" },
-};
 
 const ToastCard = (props: ToastCardProps) => {
   const style = TOAST_STYLES[props.type];

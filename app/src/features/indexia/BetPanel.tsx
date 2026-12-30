@@ -5,13 +5,13 @@ import Link from "next/link";
 import { STAKE_AMOUNTS } from "@/configs/bet.config";
 import { useGame } from "@/hooks/game.hook";
 import { useUser } from "@/hooks/user.hook";
-import type { AlgorithmOption } from "@/interfaces/game.interface";
+import type { BetPanelProps } from "@/interfaces/game.interface";
 import { getErrorMessage } from "@/utils/api.util";
 import { fetchRoundBet, placeBet } from "@/utils/bet.util";
 import { formatRoundTime } from "@/utils/round.util";
 import { notify } from "@/utils/toast.util";
 
-const BetPanel = (props: { selectedOption: AlgorithmOption | null }) => {
+const BetPanel = (props: BetPanelProps) => {
   const { selectedOption } = props;
   const game = useGame();
   const { adjustCredits, animateCreditsTo } = useUser();

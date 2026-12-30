@@ -1,19 +1,18 @@
 "use client";
 
 import ReplayBoard from "@/components/score/ReplayBoard";
+import { TILES_BOARD_SIZE } from "@/configs/tiles.config";
 import { useFramePlayback } from "@/hooks/playback.hook";
 import type { TilesAnimationProps } from "@/interfaces/tiles.interface";
 import { getFontSize, getTileColor } from "@/utils/tiles.util";
-
-const BOARD_SIZE = 4;
 
 const TilesAnimation = (props: TilesAnimationProps) => {
   const { showStats = true, className } = props;
   const { frame } = useFramePlayback(props);
 
   const cells = frame.board.map((value, index) => {
-    const x = index % BOARD_SIZE;
-    const y = Math.floor(index / BOARD_SIZE);
+    const x = index % TILES_BOARD_SIZE;
+    const y = Math.floor(index / TILES_BOARD_SIZE);
     const color = value === 0 ? null : getTileColor(value);
 
     return (
@@ -49,7 +48,7 @@ const TilesAnimation = (props: TilesAnimationProps) => {
   ];
 
   return (
-    <ReplayBoard width={BOARD_SIZE} height={BOARD_SIZE} label="2048 board" stats={showStats ? stats : []} className={className}>
+    <ReplayBoard width={TILES_BOARD_SIZE} height={TILES_BOARD_SIZE} label="2048 board" stats={showStats ? stats : []} className={className}>
       {cells}
     </ReplayBoard>
   );

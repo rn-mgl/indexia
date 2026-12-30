@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AuthHeading from "@/components/auth/AuthHeading";
 import AuthShell from "@/components/auth/AuthShell";
-import ResendForm from "@/components/auth/sending/ResendForm";
+import EmailForm from "@/components/auth/EmailForm";
+import { SENDING_POINTS } from "@/configs/auth.config";
 
 export const metadata: Metadata = {
   title: "Verify Your Email",
@@ -12,20 +13,18 @@ export const metadata: Metadata = {
   },
 };
 
-const POINTS = [
-  "Keeps your credits and streak safe",
-  "Secure token",
-  "Takes less than a minute",
-];
-
 const Sending = () => {
   return (
-    <AuthShell headline="One quick step" highlight="Confirm your email." points={POINTS}>
+    <AuthShell headline="One quick step" highlight="Confirm your email." points={SENDING_POINTS}>
       <AuthHeading
         title="Check your inbox"
         description="We sent a verification link to you. Click it to activate your account. The link expires in 1 hour."
       />
-      <ResendForm />
+      <EmailForm
+        path="/api/auth/sending"
+        buttonLabel="Send"
+        successMessage="Check your inbox for the verification link."
+      />
 
       <p className="text-xs text-text/30 font-light font-body">
         Already verified?{" "}

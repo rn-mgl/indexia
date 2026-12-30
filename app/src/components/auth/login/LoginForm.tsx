@@ -2,18 +2,15 @@
 
 import Input from "@/components/form/Input";
 import SubmitButton from "@/components/form/SubmitButton";
-import { useForm } from "@/hooks/form.hook";
+import { AUTH_PROVIDERS } from "@/configs/auth.config";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
+import { useForm } from "@/hooks/form.hook";
 import ApiError from "@/libs/api.lib";
 import { auth } from "@/libs/auth.lib";
 import { getErrorMessage, requestApi } from "@/utils/api.util";
 import { notify } from "@/utils/toast.util";
-
-const PROVIDERS = [
-  { id: "github", label: "GitHub" },
-  { id: "google", label: "Google" },
-] as const;
 
 const LoginForm = () => {
   const { values, handleChange } = useForm({ email: "", password: "" });
@@ -58,7 +55,7 @@ const LoginForm = () => {
     }
   };
 
-  const providerButtons = PROVIDERS.map((provider) => (
+  const providerButtons = AUTH_PROVIDERS.map((provider) => (
     <button
       key={provider.id}
       onClick={() => handleProvider(provider.id)}
@@ -95,6 +92,10 @@ const LoginForm = () => {
         required={true}
         onChange={handleChange}
       />
+
+      <Link href="/auth/forgot" className="self-end text-xs text-text/50 font-body transition-colors hover:text-text">
+        Forgot password?
+      </Link>
 
       <SubmitButton label="Sign in" />
 

@@ -1,9 +1,8 @@
 "use client";
 
+import { VISUALIZATION_PATH } from "@/configs/visualization.config";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-
-const VISUALIZATION_PATH = "/indexia/visualization";
 
 const HubTabs = () => {
   const pathname = usePathname();

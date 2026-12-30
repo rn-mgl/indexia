@@ -7,9 +7,9 @@ import SearchEditor from "@/features/visualization/editors/SearchEditor";
 import SnakeEditor from "@/features/visualization/editors/SnakeEditor";
 import SortingEditor from "@/features/visualization/editors/SortingEditor";
 import TilesEditor from "@/features/visualization/editors/TilesEditor";
-import type { EditorProps, VisualValues } from "@/interfaces/visualization.interface";
+import type { ValuesEditorProps } from "@/interfaces/visualization.interface";
 
-const ValuesEditor = (props: Omit<EditorProps<never>, "input"> & { values: VisualValues }) => {
+const ValuesEditor = (props: ValuesEditorProps) => {
   const { values, ...rest } = props;
 
   switch (values.family) {

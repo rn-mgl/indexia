@@ -1,11 +1,9 @@
 "use client";
 
 import RouteAnimation from "@/components/route/RouteAnimation";
-import { ROUTE_ALGORITHM_OPTIONS } from "@/configs/route.config";
+import { ROUTE_ALGORITHM_OPTIONS, ROUTE_RACE_MS } from "@/configs/route.config";
 import Showdown from "@/features/indexia/Showdown";
 import { useGame } from "@/hooks/game.hook";
-
-const RACE_MS = 6000;
 
 const RouteShowdown = () => {
   const { results } = useGame();
@@ -19,7 +17,7 @@ const RouteShowdown = () => {
       description="Four planners. One map. Back the one that finds the shortest loop through every city. If two tie, the one that compared fewer distances wins."
       summary="Shortest trip wins"
       judgingMessage="Planning a trip on the same map."
-      raceMs={RACE_MS}
+      raceMs={ROUTE_RACE_MS}
       renderAnimation={({ input, result, durationMs, onFinish }) => (
         <RouteAnimation cities={input.cities} frames={result.frames} durationMs={durationMs} onFinish={onFinish} />
       )}

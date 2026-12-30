@@ -3,16 +3,12 @@
 import React from "react";
 import PlayCreditsBadge from "@/components/global/PlayCreditsBadge";
 import { getGameName } from "@/configs/game.config";
-import { useGame } from "@/hooks/game.hook";
+import { REPLAY_MIN_LEAD_MS, REPLAY_RANGE_MS, WINNER_REPLAY_MS } from "@/configs/playback.config";
 import BetPanel from "@/features/indexia/BetPanel";
 import { ShowdownError, ShowdownJudging } from "@/features/indexia/ShowdownStates";
 import StreakBadge from "@/features/indexia/StreakBadge";
+import { useGame } from "@/hooks/game.hook";
 import type { RaceResult, ShowdownProps } from "@/interfaces/showdown.interface";
-
-const WINNER_REPLAY_MS = 1400;
-// Near ties are too close to see, so the winner always gets a visible lead.
-const MIN_LEAD_MS = 100;
-const REPLAY_RANGE_MS = 900;
 
 // Everything the games share: betting, replay timing, winner reveal and
 // settlement. Each game supplies its copy, its metric and its animation.
@@ -50,7 +46,7 @@ const Showdown = <Input, Result extends RaceResult>(props: ShowdownProps<Input, 
 
     const distance = (getMetric(result) - minMetric) / metricRange;
 
-    return Math.round(WINNER_REPLAY_MS + MIN_LEAD_MS + distance * REPLAY_RANGE_MS);
+    return Math.round(WINNER_REPLAY_MS + REPLAY_MIN_LEAD_MS + distance * REPLAY_RANGE_MS);
   };
 
   const handleFinish = (algorithmId: string) => {

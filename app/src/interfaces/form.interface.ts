@@ -10,3 +10,7 @@ export interface InputProps {
   required: boolean;
   onChange: ChangeEventHandler<HTMLInputElement>;
 }
+
+export interface SubmitButtonProps {
+  label: string;
+}

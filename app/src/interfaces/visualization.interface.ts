@@ -4,6 +4,7 @@ import type { RouteCity, RouteFrame } from "@/interfaces/route.interface";
 import type { SearchFrame, SearchTreeNode } from "@/interfaces/search.interface";
 import type { SnakeFrame } from "@/interfaces/snake.interface";
 import type { SortFrame } from "@/interfaces/sorting.interface";
+import type { ReactNode } from "react";
 
 export interface SortingValues {
   readonly values: readonly number[];
@@ -135,3 +136,93 @@ export interface EditorProps<Input> {
   onSubmit: (input: unknown) => void;
   onReset: () => void;
 }
+
+export interface VisualBoardProps {
+  scene: VisualScene;
+  algorithm: string;
+  compact?: boolean;
+}
+
+export interface SearchBoardProps extends BoardProps<"search"> {
+  showCosts: boolean;
+}
+
+export interface StepPlayerProps {
+  run: VisualRun;
+  algorithm: string;
+}
+
+export interface VisualizationProps {
+  algorithm: VisualAlgorithm;
+}
+
+export interface VisualizationViewProps {
+  slug: string;
+}
+
+export interface ValuesEditorProps extends Omit<EditorProps<never>, "input"> {
+  values: VisualValues;
+}
+
+export interface GridCell {
+  label: string;
+  className: string;
+  content?: ReactNode;
+  isDisabled?: boolean;
+}
+
+export interface CellGridProps {
+  cols: number;
+  rows: number;
+  onSelect: (index: number) => void;
+  getCell: (index: number) => GridCell;
+}
+
+export interface GridLabelsProps {
+  cols: number;
+  rows: number;
+  space: number;
+  nameColumn: (col: number) => string;
+}
+
+export interface EditorFormProps {
+  hint: string;
+  isBusy: boolean;
+  onSubmit: () => void;
+  onReset: () => void;
+}
+
+export interface Tool<Id extends string = string> {
+  id: Id;
+  label: string;
+}
+
+export interface ToolPickerProps<Id extends string> {
+  label: string;
+  tools: readonly Tool<Id>[];
+  selected: Id;
+  onSelect: (id: Id) => void;
+}
+
+export type MazeToolId = "wall" | "start" | "goal";
+
+// The number changes with every run, which restarts the player.
+export interface NumberedRun {
+  run: VisualRun;
+  number: number;
+}
+
+export type VisualFilter = VisualFamily | "all";
+
+export interface VisualFilterOption {
+  id: VisualFilter;
+  name: string;
+}
+
+export interface VisualFamilyInfo {
+  name: string;
+  size: string;
+  legend: readonly LegendItem[];
+}
+
+export type VisualDetails = Pick<VisualAlgorithm, "description" | "average" | "worst" | "memory" | "per" | "note">;

@@ -1,11 +1,9 @@
 "use client";
 
 import FleetAnimation from "@/components/fleet/FleetAnimation";
-import { FLEET_ALGORITHM_OPTIONS } from "@/configs/fleet.config";
+import { FLEET_ALGORITHM_OPTIONS, FLEET_RACE_MS } from "@/configs/fleet.config";
 import Showdown from "@/features/indexia/Showdown";
 import { useGame } from "@/hooks/game.hook";
-
-const RACE_MS = 8000;
 
 const FleetShowdown = () => {
   const { results } = useGame();
@@ -19,7 +17,7 @@ const FleetShowdown = () => {
       description="Four gunners. One hidden fleet. Back the one that sinks every ship in the fewest shots. If two tie, the one with the earlier hits wins."
       summary="Fewest shots wins"
       judgingMessage="Firing at the same hidden fleet."
-      raceMs={RACE_MS}
+      raceMs={FLEET_RACE_MS}
       renderAnimation={({ input, result, durationMs, onFinish }) => (
         <FleetAnimation cols={input.cols} rows={input.rows} ships={input.ships} frames={result.frames} durationMs={durationMs} onFinish={onFinish} />
       )}

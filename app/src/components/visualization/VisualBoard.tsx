@@ -5,9 +5,9 @@ import SearchBoard from "@/components/visualization/SearchBoard";
 import SnakeBoard from "@/components/visualization/SnakeBoard";
 import SortingBoard from "@/components/visualization/SortingBoard";
 import TilesBoard from "@/components/visualization/TilesBoard";
-import type { VisualScene } from "@/interfaces/visualization.interface";
+import type { VisualBoardProps } from "@/interfaces/visualization.interface";
 
-const VisualBoard = (props: { scene: VisualScene; algorithm: string; compact?: boolean }) => {
+const VisualBoard = (props: VisualBoardProps) => {
   const { scene, algorithm, compact } = props;
 
   switch (scene.family) {

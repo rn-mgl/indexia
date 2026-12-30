@@ -1,9 +1,4 @@
-interface ToolPickerProps<Id extends string> {
-  label: string;
-  tools: readonly { id: Id; label: string }[];
-  selected: Id;
-  onSelect: (id: Id) => void;
-}
+import type { ToolPickerProps } from "@/interfaces/visualization.interface";
 
 const ToolPicker = <Id extends string>(props: ToolPickerProps<Id>) => (
   <div role="group" aria-label={props.label} className="flex w-full flex-row gap-2">

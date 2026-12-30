@@ -1,12 +1,4 @@
-import type {
-  FrameHighlights,
-  SortFrame,
-} from "@/interfaces/sorting.interface";
-
-export const START_VALUES = [
-  17, 3, 22, 9, 14, 1, 20, 6, 24, 11, 5, 18, 2, 13, 8, 21, 16, 4, 23, 10, 7, 19,
-  12, 15,
-];
+import type { FrameHighlights, SortFrame } from "@/interfaces/sorting.interface";
 
 export const shuffleValues = (values: readonly number[]): number[] => {
   const shuffledValues = [...values];

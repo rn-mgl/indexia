@@ -1,8 +1,7 @@
+import { GRID_LABEL_SPACE } from "@/configs/visualization.config";
 import GridLabels from "@/components/visualization/GridLabels";
 import type { BoardProps } from "@/interfaces/visualization.interface";
 import { toCellCenter } from "@/utils/grid.util";
-
-const LABEL_SPACE = 0.7;
 
 const MazeBoard = (props: BoardProps<"maze">) => {
   const { cols, rows, walls, start_index, goal_index } = props.input;
@@ -21,13 +20,13 @@ const MazeBoard = (props: BoardProps<"maze">) => {
     return frontier.has(index) ? "fill-secondary/40" : "fill-transparent";
   };
 
-  const margin = props.compact ? 0 : LABEL_SPACE;
+  const margin = props.compact ? 0 : GRID_LABEL_SPACE;
   const start = toCellCenter(start_index, cols);
   const goal = toCellCenter(goal_index, cols);
 
   return (
     <svg className="h-full w-full" viewBox={`${-margin} ${-margin} ${cols + margin} ${rows + margin}`} role="img" aria-label="Maze with a start and a goal">
-      {!props.compact && <GridLabels cols={cols} rows={rows} space={LABEL_SPACE} nameColumn={(col) => `${col + 1}`} />}
+      {!props.compact && <GridLabels cols={cols} rows={rows} space={GRID_LABEL_SPACE} nameColumn={(col) => `${col + 1}`} />}
       {Array.from({ length: cols * rows }, (_, index) => (
         <rect
           key={index}

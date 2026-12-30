@@ -4,21 +4,23 @@ import Input from "@/components/form/Input";
 import SubmitButton from "@/components/form/SubmitButton";
 import { useForm } from "@/hooks/form.hook";
 import React from "react";
+import type { EmailFormProps } from "@/interfaces/auth.interface";
 import { getErrorMessage, requestApi } from "@/utils/api.util";
 import { notify } from "@/utils/toast.util";
 
-const ResendForm = () => {
+// Asks for an email address and has the server send something to it.
+const EmailForm = (props: EmailFormProps) => {
   const { values, handleChange } = useForm({ email: "" });
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     try {
-      await requestApi("/api/auth/sending", "POST", values);
+      await requestApi(props.path, "POST", values);
 
       notify.success({
         title: "Email sent",
-        message: "Check your inbox for the verification link.",
+        message: props.successMessage,
       });
     } catch (error) {
       console.log(error);
@@ -45,9 +47,9 @@ const ResendForm = () => {
         onChange={handleChange}
       />
 
-      <SubmitButton label="Send" />
+      <SubmitButton label={props.buttonLabel} />
     </form>
   );
 };
 
-export default ResendForm;
+export default EmailForm;

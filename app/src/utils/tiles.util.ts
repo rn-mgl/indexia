@@ -1,15 +1,4 @@
-// From the 2 tile upwards. Tiles past the end keep the last color.
-const TILE_COLORS = [
-  { tile: "fill-muted/60", text: "fill-text" },
-  { tile: "fill-muted", text: "fill-text" },
-  { tile: "fill-secondary/40", text: "fill-text" },
-  { tile: "fill-secondary/70", text: "fill-background" },
-  { tile: "fill-secondary", text: "fill-background" },
-  { tile: "fill-primary/70", text: "fill-background" },
-  { tile: "fill-primary", text: "fill-background" },
-  { tile: "fill-accent", text: "fill-background" },
-  { tile: "fill-danger", text: "fill-background" },
-];
+import { TILE_COLORS } from "@/configs/tiles.config";
 
 export const getTileColor = (value: number) =>
   TILE_COLORS[Math.min(Math.log2(value), TILE_COLORS.length) - 1];

@@ -1,18 +1,5 @@
-import type { RouteEdge } from "@/interfaces/route.interface";
 import type { BoardProps } from "@/interfaces/visualization.interface";
-
-// The same road can be driven twice, there and back, so repeats are numbered.
-const nameRoads = (edges: readonly RouteEdge[]) => {
-  const counts = new Map<string, number>();
-
-  return edges.map(([from, to]) => {
-    const road = `${Math.min(from, to)}-${Math.max(from, to)}`;
-    const count = counts.get(road) ?? 0;
-    counts.set(road, count + 1);
-
-    return { key: `${road}-${count}`, from, to };
-  });
-};
+import { nameRoads } from "@/utils/cities.util";
 
 const RouteBoard = (props: BoardProps<"route">) => {
   const { input, frame, previous, compact } = props;

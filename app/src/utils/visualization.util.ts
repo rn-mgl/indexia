@@ -1,4 +1,11 @@
-import type { VisualFamily, VisualPreview, VisualRun } from "@/interfaces/visualization.interface";
+import type { AlgorithmOption } from "@/interfaces/game.interface";
+import type {
+  VisualDetails,
+  VisualAlgorithm,
+  VisualFamily,
+  VisualPreview,
+  VisualRun,
+} from "@/interfaces/visualization.interface";
 import { requestApi } from "@/utils/api.util";
 
 export const fetchPreviews = async (): Promise<readonly VisualPreview[]> => {
@@ -49,3 +56,18 @@ export const parseNumbers = (text: string): number[] =>
     .split(/[\s,;]+/)
     .filter(Boolean)
     .map(Number);
+
+// Names come from the games, so an algorithm is called the same everywhere.
+export const describeAlgorithms = <Id extends string>(
+  family: VisualFamily,
+  options: readonly AlgorithmOption<Id>[],
+  details: Record<Id, VisualDetails>
+): VisualAlgorithm[] => options.map(({ id, label }) => ({
+  slug: `${family}-${id.replaceAll("_", "-")}`,
+  family,
+  id,
+  name: label,
+  ...details[id],
+}));
+
+export const formatNotation = ({ average, per }: Pick<VisualAlgorithm, "average" | "per">) => per ? `${average} / ${per}` : average;

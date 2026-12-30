@@ -1,8 +1,6 @@
+import { TILES_BOARD_SIZE } from "@/configs/tiles.config";
 import type { BoardProps } from "@/interfaces/visualization.interface";
 import { getFontSize, getTileColor } from "@/utils/tiles.util";
-
-const SIZE = 4;
-const CELLS = Array.from({ length: SIZE * SIZE }, (_, index) => index);
 
 const TilesBoard = (props: BoardProps<"tiles">) => {
   const { tiles, score } = props.frame;
@@ -10,12 +8,12 @@ const TilesBoard = (props: BoardProps<"tiles">) => {
   const ordered = [...tiles].sort((a, b) => a.id - b.id);
 
   return (
-    <svg className="h-full w-full" viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={`2048 board with a score of ${score}`}>
-      {CELLS.map((cell) => (
+    <svg className="h-full w-full" viewBox={`0 0 ${TILES_BOARD_SIZE} ${TILES_BOARD_SIZE}`} role="img" aria-label={`2048 board with a score of ${score}`}>
+      {Array.from({ length: TILES_BOARD_SIZE ** 2 }, (_, cell) => (
         <rect
           key={cell}
-          x={(cell % SIZE) + 0.05}
-          y={Math.floor(cell / SIZE) + 0.05}
+          x={(cell % TILES_BOARD_SIZE) + 0.05}
+          y={Math.floor(cell / TILES_BOARD_SIZE) + 0.05}
           width={0.9}
           height={0.9}
           rx={0.1}
@@ -30,7 +28,7 @@ const TilesBoard = (props: BoardProps<"tiles">) => {
             key={id}
             opacity={merged ? 0 : 1}
             className="transition-all duration-300 ease-in-out motion-reduce:transition-none"
-            style={{ transform: `translate(${cell % SIZE}px, ${Math.floor(cell / SIZE)}px)` }}
+            style={{ transform: `translate(${cell % TILES_BOARD_SIZE}px, ${Math.floor(cell / TILES_BOARD_SIZE)}px)` }}
           >
             {/* Only new tiles are new elements, so only they fade in. */}
             <g className="appear-late">

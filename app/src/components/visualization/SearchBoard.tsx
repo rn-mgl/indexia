@@ -1,16 +1,14 @@
 import React from "react";
-import type { BoardProps } from "@/interfaces/visualization.interface";
+import { TREE_X_SCALE, TREE_Y_SCALE } from "@/configs/visualization.config";
+import type { SearchBoardProps } from "@/interfaces/visualization.interface";
 import { layoutTree } from "@/utils/tree.util";
 
-const X_SCALE = 3;
-const Y_SCALE = 1.3;
-
-const SearchBoard = (props: BoardProps<"search"> & { showCosts: boolean }) => {
+const SearchBoard = (props: SearchBoardProps) => {
   const { input, frame, compact, showCosts } = props;
   const { tree, target } = input;
 
   const nodes = React.useMemo(
-    () => layoutTree(tree, tree[0].id).map((node) => ({ ...node, x: node.x * X_SCALE, y: node.y * Y_SCALE })),
+    () => layoutTree(tree, tree[0].id).map((node) => ({ ...node, x: node.x * TREE_X_SCALE, y: node.y * TREE_Y_SCALE })),
     [tree],
   );
 

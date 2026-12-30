@@ -1,7 +1,6 @@
 import React from "react";
+import { PLAYBACK_TICK_MS } from "@/configs/playback.config";
 import type { PlaybackOptions } from "@/interfaces/playback.interface";
-
-const TICK_MS = 33;
 
 // Plays the frames once. The frame comes from elapsed time, so every replay
 // ends exactly on schedule however many frames it has.
@@ -27,7 +26,7 @@ export const useFramePlayback = <Frame>(options: PlaybackOptions<Frame>) => {
 
       clearInterval(interval);
       handleFinish();
-    }, TICK_MS);
+    }, PLAYBACK_TICK_MS);
 
     return () => clearInterval(interval);
   }, [durationMs, frames, lastIndex]);

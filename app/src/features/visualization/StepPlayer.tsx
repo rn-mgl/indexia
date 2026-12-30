@@ -1,13 +1,12 @@
 "use client";
 
 import VisualBoard from "@/components/visualization/VisualBoard";
+import { AUTO_PLAY_SPEEDS } from "@/configs/playback.config";
 import { VISUAL_FAMILIES } from "@/configs/visualization.config";
 import { useStepPlayer } from "@/hooks/step-player.hook";
-import type { VisualRun, VisualScene } from "@/interfaces/visualization.interface";
+import type { StepPlayerProps, VisualScene } from "@/interfaces/visualization.interface";
 
-const SPEEDS = [0.5, 1, 2];
-
-const StepPlayer = (props: { run: VisualRun; algorithm: string }) => {
+const StepPlayer = (props: StepPlayerProps) => {
   const { run, algorithm } = props;
   const player = useStepPlayer(run.steps.length);
   const { index, lastIndex } = player;
@@ -82,7 +81,7 @@ const StepPlayer = (props: { run: VisualRun; algorithm: string }) => {
               {player.isPlaying ? "Pause" : "Auto play"}
             </button>
             <div role="group" aria-label="Auto play speed" className="flex flex-row rounded-lg border border-text/20">
-              {SPEEDS.map((speed) => (
+              {AUTO_PLAY_SPEEDS.map((speed) => (
                 <button
                   type="button"
                   key={speed}

@@ -2,35 +2,27 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
-import { JUDGE_DEBOUNCE_MS, LATEST_ROUND_DELAY_MS, ROUND_TICK_MS } from "@/configs/round.config";
+import {
+  INITIAL_JUDGE_STATE,
+  INITIAL_ROUND,
+  JUDGE_DEBOUNCE_MS,
+  LATEST_ROUND_DELAY_MS,
+  ROUND_TICK_MS,
+} from "@/configs/round.config";
 import { GameContext } from "@/contexts/GameContext";
 import { useUser } from "@/hooks/user.hook";
 import type { BaseBet, StakeAmount } from "@/interfaces/bet.interface";
-import type { JudgeState } from "@/interfaces/judge.interface";
-import type { BaseRound } from "@/interfaces/round.interface";
+import type { GameProviderProps } from "@/interfaces/game.interface";
 import { getErrorMessage } from "@/utils/api.util";
 import { fetchRoundBet } from "@/utils/bet.util";
 import { judgeRound, settleRound } from "@/utils/judge.util";
 import { fetchLatestRound, fetchRoundById, getSecondsLeft } from "@/utils/round.util";
 import { fetchStreak } from "@/utils/streak.util";
 
-const INITIAL_ROUND: BaseRound = {
-  completed_at: null,
-  created_at: "",
-  game_type: "",
-  id: "",
-  results: null,
-  status: "pending",
-  winner: null,
-  round_number: 0,
-};
-
-const INITIAL_JUDGE_STATE: JudgeState = { status: "idle", results: null, error: "" };
-
 // Holds one round. The layout gives it the round id as its key, so a new round
 // always starts with fresh state.
 export const GameProvider = (
-  props: React.PropsWithChildren<{ gameType: string; roundId: string }>,
+  props: React.PropsWithChildren<GameProviderProps>,
 ) => {
   const { gameType, roundId } = props;
   const router = useRouter();

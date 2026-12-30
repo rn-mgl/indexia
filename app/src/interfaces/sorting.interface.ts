@@ -44,3 +44,7 @@ export interface SortingJudgeResult {
   readonly winner: SortingAlgorithmId;
   readonly settled_at?: string;
 }
+
+export interface SortingPreviewProps {
+  algorithm: SortingAlgorithmId;
+}

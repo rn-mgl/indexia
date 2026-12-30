@@ -1,15 +1,14 @@
 import GridLabels from "@/components/visualization/GridLabels";
+import { GRID_LABEL_SPACE } from "@/configs/visualization.config";
 import type { BoardProps } from "@/interfaces/visualization.interface";
 import { toCellCenter } from "@/utils/grid.util";
-
-const LABEL_SPACE = 0.7;
 
 const FleetBoard = (props: BoardProps<"fleet">) => {
   const { input, frame, compact } = props;
   const { cols, rows, ships } = input;
   const shipCells = new Set(ships.flat());
   const lastShot = frame.last_index === null ? null : toCellCenter(frame.last_index, cols);
-  const margin = compact ? 0 : LABEL_SPACE;
+  const margin = compact ? 0 : GRID_LABEL_SPACE;
 
   const getCellColor = (index: number) => {
     if (frame.sunk_indices.includes(index)) return "fill-danger";
@@ -25,7 +24,7 @@ const FleetBoard = (props: BoardProps<"fleet">) => {
       aria-label="Shots fired at a hidden fleet"
     >
       {!compact && (
-        <GridLabels cols={cols} rows={rows} space={LABEL_SPACE} nameColumn={(col) => String.fromCharCode(65 + col)} />
+        <GridLabels cols={cols} rows={rows} space={GRID_LABEL_SPACE} nameColumn={(col) => String.fromCharCode(65 + col)} />
       )}
       {Array.from({ length: cols * rows }, (_, index) => (
         <rect

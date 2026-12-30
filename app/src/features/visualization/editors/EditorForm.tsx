@@ -1,11 +1,5 @@
+import type { EditorFormProps } from "@/interfaces/visualization.interface";
 import React from "react";
-
-interface EditorFormProps {
-  hint: string;
-  isBusy: boolean;
-  onSubmit: () => void;
-  onReset: () => void;
-}
 
 const EditorForm = (props: React.PropsWithChildren<EditorFormProps>) => {
   const handleSubmit = (event: React.SyntheticEvent) => {

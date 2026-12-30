@@ -1,3 +1,5 @@
+import type { ShowdownErrorProps, ShowdownJudgingProps } from "@/interfaces/showdown.interface";
+
 export const ShowdownLoading = () => (
   <div className="fade-in flex flex-col items-start justify-start gap-8 p-4 w-full h-auto">
     <div className="flex flex-col gap-4 w-full animate-pulse">
@@ -12,7 +14,7 @@ export const ShowdownLoading = () => (
   </div>
 );
 
-export const ShowdownJudging = (props: { message: string }) => (
+export const ShowdownJudging = (props: ShowdownJudgingProps) => (
   <div className="fade-in flex flex-col items-start justify-start gap-8 p-4 w-full h-auto">
     <div className="w-full rounded-xl border border-text/10 bg-surface flex flex-col items-center justify-center gap-3 p-8">
       <span className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
@@ -22,7 +24,7 @@ export const ShowdownJudging = (props: { message: string }) => (
   </div>
 );
 
-export const ShowdownError = (props: { message: string; onRetry: () => void }) => (
+export const ShowdownError = (props: ShowdownErrorProps) => (
   <div className="fade-in flex flex-col items-center justify-center gap-4 p-8 w-full">
     <p className="font-header text-text text-lg font-bold">The judge could not finish.</p>
     <p className="font-body text-sm text-text/50 text-center">{props.message}</p>

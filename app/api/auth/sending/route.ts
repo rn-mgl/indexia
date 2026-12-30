@@ -1,5 +1,9 @@
 import { auth } from "@/libs/auth.lib";
-import { errorResponse, getAuthHeaders, successResponse } from "@/utils/route.util";
+import {
+  errorResponse,
+  getAuthHeaders,
+  successResponse,
+} from "@/utils/route.util";
 import type { NextRequest } from "next/server";
 
 export async function POST(req: NextRequest) {

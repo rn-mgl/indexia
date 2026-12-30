@@ -1,30 +1,16 @@
 "use client";
 
 import AuthHeading from "@/components/auth/AuthHeading";
+import PrimaryLink from "@/components/auth/PrimaryLink";
 import Link from "next/link";
 import React from "react";
+import { VERIFY_COPY } from "@/configs/auth.config";
+import type { TokenFormProps } from "@/interfaces/auth.interface";
 import { getErrorMessage, requestApi } from "@/utils/api.util";
 import { notify } from "@/utils/toast.util";
 
-const STATUS_COPY = {
-  verifying: {
-    title: "Verifying your email...",
-    description: "Hang tight, this only takes a moment.",
-  },
-  success: {
-    title: "Email verified",
-    description: "You can proceed to log in",
-  },
-  failed: {
-    title: "This link isn't valid",
-    description: "It may have been copied incorrectly, or it was already used. Request a fresh link to continue.",
-  },
-};
-
-const PRIMARY_LINK = "w-full p-2 rounded-lg bg-primary text-background font-bold text-center";
-
-const VerifyForm = (props: { token: string }) => {
-  const [status, setStatus] = React.useState<keyof typeof STATUS_COPY>("verifying");
+const VerifyForm = (props: TokenFormProps) => {
+  const [status, setStatus] = React.useState<keyof typeof VERIFY_COPY>("verifying");
 
   React.useEffect(() => {
     const token = props.token;
@@ -51,14 +37,12 @@ const VerifyForm = (props: { token: string }) => {
 
   return (
     <>
-      <AuthHeading {...STATUS_COPY[status]} />
+      <AuthHeading {...VERIFY_COPY[status]} />
 
       <div className="flex w-full flex-col items-center gap-4 font-body text-sm font-medium">
         {status === "failed" && (
           <>
-            <Link href="/auth/sending" className={PRIMARY_LINK}>
-              Send me a new link
-            </Link>
+            <PrimaryLink href="/auth/sending" label="Send me a new link" />
             <Link href="/auth/register" className="w-full text-primary font-bold text-center">
               Use a different email
             </Link>
@@ -66,9 +50,7 @@ const VerifyForm = (props: { token: string }) => {
         )}
 
         {status === "success" && (
-          <Link href="/auth/login" className={PRIMARY_LINK}>
-            Log In
-          </Link>
+          <PrimaryLink href="/auth/login" label="Log In" />
         )}
       </div>
     </>

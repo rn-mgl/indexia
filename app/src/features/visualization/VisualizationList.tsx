@@ -3,21 +3,15 @@
 import React from "react";
 import Link from "next/link";
 import VisualBoard from "@/components/visualization/VisualBoard";
-import { VISUAL_ALGORITHMS, VISUAL_FAMILIES, formatNotation } from "@/configs/visualization.config";
+import { VISUAL_ALGORITHMS, VISUAL_FAMILIES, VISUAL_FILTERS } from "@/configs/visualization.config";
+import { formatNotation } from "@/utils/visualization.util";
 import GameShell from "@/features/indexia/GameShell";
-import type { VisualFamily, VisualPreview } from "@/interfaces/visualization.interface";
+import type { VisualFilter, VisualPreview } from "@/interfaces/visualization.interface";
 import { fetchPreviews } from "@/utils/visualization.util";
-
-type Filter = VisualFamily | "all";
-
-const FILTERS: readonly { id: Filter; name: string }[] = [
-  { id: "all", name: "All" },
-  ...(Object.keys(VISUAL_FAMILIES) as VisualFamily[]).map((id) => ({ id, name: VISUAL_FAMILIES[id].name })),
-];
 
 const VisualizationList = () => {
   const [previews, setPreviews] = React.useState<readonly VisualPreview[] | null>(null);
-  const [filter, setFilter] = React.useState<Filter>("all");
+  const [filter, setFilter] = React.useState<VisualFilter>("all");
 
   React.useEffect(() => {
     let ignore = false;
@@ -86,7 +80,7 @@ const VisualizationList = () => {
         </div>
 
         <div role="group" aria-label="Filter algorithms" className="flex w-full flex-row flex-wrap gap-2">
-          {FILTERS.map(({ id, name }) => (
+          {VISUAL_FILTERS.map(({ id, name }) => (
             <button
               type="button"
               key={id}

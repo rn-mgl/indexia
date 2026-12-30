@@ -2,21 +2,20 @@
 
 import React from "react";
 import SortingAnimation from "@/components/sorting/SortingAnimation";
-import type { SortingAlgorithmId } from "@/interfaces/sorting.interface";
+import { PREVIEW_PAUSE_STEPS, PREVIEW_STEP_MS } from "@/configs/playback.config";
+import type { SortingPreviewProps } from "@/interfaces/sorting.interface";
 import { sortingAlgorithms } from "@/utils/sorting.algorithms";
-import { shuffleValues, START_VALUES } from "@/utils/sorting.util";
-
-const STEP_MS = 100;
-const PAUSE_STEPS = 12;
+import { SORTING_START_VALUES } from "@/configs/sorting.config";
+import { shuffleValues } from "@/utils/sorting.util";
 
 // Sorts, rests on the sorted array for a moment, then starts over shuffled.
-const SortingPreview = (props: { algorithm: SortingAlgorithmId }) => {
+const SortingPreview = (props: SortingPreviewProps) => {
   const { algorithm } = props;
-  const [values, setValues] = React.useState<readonly number[]>(START_VALUES);
+  const [values, setValues] = React.useState<readonly number[]>(SORTING_START_VALUES);
 
   const frames = React.useMemo(() => {
     const sorting = sortingAlgorithms[algorithm](values);
-    const rest = Array.from({ length: PAUSE_STEPS }, () => sorting[sorting.length - 1]);
+    const rest = Array.from({ length: PREVIEW_PAUSE_STEPS }, () => sorting[sorting.length - 1]);
 
     return [...sorting, ...rest];
   }, [algorithm, values]);
@@ -24,7 +23,7 @@ const SortingPreview = (props: { algorithm: SortingAlgorithmId }) => {
   return (
     <SortingAnimation
       frames={frames}
-      durationMs={frames.length * STEP_MS}
+      durationMs={frames.length * PREVIEW_STEP_MS}
       onFinish={() => setValues(shuffleValues)}
     />
   );

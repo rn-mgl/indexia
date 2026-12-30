@@ -2,9 +2,8 @@
 
 import { toast } from "sonner";
 import ToastCard from "@/components/global/ToastCard";
+import { TOAST_DURATION_MS } from "@/configs/toast.config";
 import type { ToastCardProps, ToastOptions } from "@/interfaces/toast.interface";
-
-const TOAST_DURATION_MS = 4000;
 
 const renderToast = (type: ToastCardProps["type"], options: ToastOptions) => {
   toast.custom(() => <ToastCard type={type} durationMs={TOAST_DURATION_MS} {...options} />, {

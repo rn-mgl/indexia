@@ -1,9 +1,8 @@
 "use client";
 
+import { MIN_TRANSITION_MS } from "@/configs/playback.config";
 import { useFramePlayback } from "@/hooks/playback.hook";
 import type { SortingAnimationProps } from "@/interfaces/sorting.interface";
-
-const MIN_TRANSITION_MS = 33;
 
 const SortingAnimation = (props: SortingAnimationProps) => {
   const { frames, durationMs = 0, doneColorClassName = "bg-primary" } = props;

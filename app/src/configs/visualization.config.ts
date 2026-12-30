@@ -5,29 +5,20 @@ import { SEARCH_ALGORITHM_OPTIONS } from "@/configs/search.config";
 import { SNAKE_ALGORITHM_OPTIONS } from "@/configs/snake.config";
 import { SORTING_ALGORITHM_OPTIONS } from "@/configs/sorting.config";
 import { TILES_ALGORITHM_OPTIONS } from "@/configs/tiles.config";
-import type { AlgorithmOption } from "@/interfaces/game.interface";
-import type { LegendItem, VisualAlgorithm, VisualFamily } from "@/interfaces/visualization.interface";
-
-type Details = Pick<VisualAlgorithm, "description" | "average" | "worst" | "memory" | "per" | "note">;
+import type {
+  MazeToolId,
+  Tool,
+  VisualAlgorithm,
+  VisualFamily,
+  VisualFamilyInfo,
+  VisualFilterOption,
+} from "@/interfaces/visualization.interface";
+import { describeAlgorithms } from "@/utils/visualization.util";
 
 const HEAP_NOTE = "With a heap for the waiting line.";
 
-// Names come from the games, so an algorithm is called the same everywhere.
-const describe = <Id extends string>(
-  family: VisualFamily,
-  options: readonly AlgorithmOption<Id>[],
-  details: Record<Id, Details>,
-): VisualAlgorithm[] =>
-  options.map(({ id, label }) => ({
-    slug: `${family}-${id.replaceAll("_", "-")}`,
-    family,
-    id,
-    name: label,
-    ...details[id],
-  }));
-
 export const VISUAL_ALGORITHMS: readonly VisualAlgorithm[] = [
-  ...describe("sorting", SORTING_ALGORITHM_OPTIONS, {
+  ...describeAlgorithms("sorting", SORTING_ALGORITHM_OPTIONS, {
     quick_sort: {
       description: "Splits the list around a pivot value, then sorts each side the same way.",
       average: "O(n log n)",
@@ -56,7 +47,7 @@ export const VISUAL_ALGORITHMS: readonly VisualAlgorithm[] = [
       note: "Close to O(n log n) on lists that are already in order.",
     },
   }),
-  ...describe("search", SEARCH_ALGORITHM_OPTIONS.lookups, {
+  ...describeAlgorithms("search", SEARCH_ALGORITHM_OPTIONS.lookups, {
     dfs: {
       description: "Follows one branch of the tree to the bottom before trying the next one.",
       average: "O(n)",
@@ -85,7 +76,7 @@ export const VISUAL_ALGORITHMS: readonly VisualAlgorithm[] = [
       note: HEAP_NOTE,
     },
   }),
-  ...describe("maze", MAZE_ALGORITHM_OPTIONS.steps, {
+  ...describeAlgorithms("maze", MAZE_ALGORITHM_OPTIONS.steps, {
     astar: {
       description: "Adds the steps walked to an estimate of the steps left and opens the lowest total.",
       average: "O(n log n)",
@@ -114,7 +105,7 @@ export const VISUAL_ALGORITHMS: readonly VisualAlgorithm[] = [
       note: `${HEAP_NOTE} The path it finds is not always the shortest.`,
     },
   }),
-  ...describe("snake", SNAKE_ALGORITHM_OPTIONS, {
+  ...describeAlgorithms("snake", SNAKE_ALGORITHM_OPTIONS, {
     greedy: {
       description: "Turns toward the food every time and never checks if it can get out again.",
       average: "O(1)",
@@ -145,7 +136,7 @@ export const VISUAL_ALGORITHMS: readonly VisualAlgorithm[] = [
       note: "The loop itself is worked out once, before the first move.",
     },
   }),
-  ...describe("fleet", FLEET_ALGORITHM_OPTIONS, {
+  ...describeAlgorithms("fleet", FLEET_ALGORITHM_OPTIONS, {
     hunt_target: {
       description: "Fires at random until it hits, then tries the cells around the hit.",
       average: "O(n)",
@@ -176,7 +167,7 @@ export const VISUAL_ALGORITHMS: readonly VisualAlgorithm[] = [
       note: "s is the combined length of the ships still afloat.",
     },
   }),
-  ...describe("tiles", TILES_ALGORITHM_OPTIONS, {
+  ...describeAlgorithms("tiles", TILES_ALGORITHM_OPTIONS, {
     greedy_merge: {
       description: "Plays the move that scores the most points right now.",
       average: "O(n)",
@@ -208,7 +199,7 @@ export const VISUAL_ALGORITHMS: readonly VisualAlgorithm[] = [
       note: "g is the number of random games and m the moves in each of them.",
     },
   }),
-  ...describe("route", ROUTE_ALGORITHM_OPTIONS, {
+  ...describeAlgorithms("route", ROUTE_ALGORITHM_OPTIONS, {
     rubber_band: {
       description: "Loops around the outside of the map, then pulls the loop in to one city at a time.",
       average: "O(n³)",
@@ -241,10 +232,7 @@ export const VISUAL_ALGORITHMS: readonly VisualAlgorithm[] = [
 
 export const findAlgorithm = (slug: string) => VISUAL_ALGORITHMS.find((algorithm) => algorithm.slug === slug);
 
-export const formatNotation = ({ average, per }: Pick<VisualAlgorithm, "average" | "per">) =>
-  per ? `${average} / ${per}` : average;
-
-export const VISUAL_FAMILIES: Record<VisualFamily, { name: string; size: string; legend: readonly LegendItem[] }> = {
+export const VISUAL_FAMILIES: Record<VisualFamily, VisualFamilyInfo> = {
   sorting: {
     name: "Sorting",
     size: "n is the number of values.",
@@ -305,3 +293,28 @@ export const VISUAL_FAMILIES: Record<VisualFamily, { name: string; size: string;
     ],
   },
 };
+
+export const VISUAL_FILTERS: readonly VisualFilterOption[] = [
+  { id: "all", name: "All" },
+  ...(Object.keys(VISUAL_FAMILIES) as VisualFamily[]).map((id) => ({ id, name: VISUAL_FAMILIES[id].name })),
+];
+
+export const VISUALIZATION_PATH = "/indexia/visualization";
+
+export const GRID_LABEL_SPACE = 0.7;
+
+export const TREE_X_SCALE = 3;
+
+export const TREE_Y_SCALE = 1.3;
+
+export const BARS_WIDTH = 300;
+
+export const BARS_HEIGHT = 120;
+
+export const BARS_LABEL_SPACE = 14;
+
+export const MAZE_TOOLS = [
+  { id: "wall", label: "Walls" },
+  { id: "start", label: "Start" },
+  { id: "goal", label: "Goal" },
+] as const satisfies readonly Tool<MazeToolId>[];

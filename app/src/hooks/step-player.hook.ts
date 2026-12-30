@@ -1,10 +1,6 @@
+import { AUTO_PLAY_STEP_MS } from "@/configs/playback.config";
+import { isTyping } from "@/utils/keyboard.util";
 import React from "react";
-
-// Long enough to read a step at normal speed.
-const STEP_MS = 2000;
-
-const isTyping = (target: EventTarget | null) =>
-  target instanceof HTMLElement && target.closest("input, textarea, select") !== null;
 
 // Manual by default: nothing moves until the player asks for the next step.
 export const useStepPlayer = (stepCount: number) => {
@@ -29,7 +25,7 @@ export const useStepPlayer = (stepCount: number) => {
   React.useEffect(() => {
     if (!isPlaying) return;
 
-    const interval = setInterval(() => setIndex((current) => Math.min(current + 1, lastIndex)), STEP_MS / speed);
+    const interval = setInterval(() => setIndex((current) => Math.min(current + 1, lastIndex)), AUTO_PLAY_STEP_MS / speed);
 
     return () => clearInterval(interval);
   }, [isPlaying, lastIndex, speed]);

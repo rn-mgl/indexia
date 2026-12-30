@@ -1,11 +1,9 @@
 "use client";
 
 import ReplayBoard from "@/components/score/ReplayBoard";
+import { ROUTE_MAP_HEIGHT, ROUTE_MAP_WIDTH } from "@/configs/route.config";
 import { useFramePlayback } from "@/hooks/playback.hook";
 import type { RouteAnimationProps } from "@/interfaces/route.interface";
-
-const MAP_WIDTH = 100;
-const MAP_HEIGHT = 50;
 
 const RouteAnimation = (props: RouteAnimationProps) => {
   const { cities, showStats = true, className } = props;
@@ -24,7 +22,7 @@ const RouteAnimation = (props: RouteAnimationProps) => {
   ];
 
   return (
-    <ReplayBoard width={MAP_WIDTH} height={MAP_HEIGHT} label="Road trip through every city" stats={showStats ? stats : []} className={className}>
+    <ReplayBoard width={ROUTE_MAP_WIDTH} height={ROUTE_MAP_HEIGHT} label="Road trip through every city" stats={showStats ? stats : []} className={className}>
       <path
         d={roads}
         fill="none"

@@ -46,3 +46,12 @@ interface BaseShowdownProps<Input, Result extends RaceResult> {
 
 export type ShowdownProps<Input, Result extends RaceResult> = BaseShowdownProps<Input, Result> &
   (MetricPace<Result> | ClockPace);
+
+export interface ShowdownJudgingProps {
+  message: string;
+}
+
+export interface ShowdownErrorProps {
+  message: string;
+  onRetry: () => void;
+}

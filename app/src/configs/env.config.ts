@@ -1,9 +1,9 @@
-const ENV_KEYS = ["SERVER_URL", "ORIGIN"] as const;
+import type { EnvKey } from "@/interfaces/env.interface";
 
-type KEYS = (typeof ENV_KEYS)[number];
+export const ENV_KEYS = ["SERVER_URL", "ORIGIN"] as const;
 
-const validateEnv = (): Record<KEYS, string> => {
-  const env = {} as Record<KEYS, string>;
+const validateEnv = (): Record<EnvKey, string> => {
+  const env = {} as Record<EnvKey, string>;
 
   for (const key of ENV_KEYS) {
     const value = process.env[key];

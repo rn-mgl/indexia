@@ -1,9 +1,4 @@
-interface GridLabelsProps {
-  cols: number;
-  rows: number;
-  space: number;
-  nameColumn: (col: number) => string;
-}
+import type { GridLabelsProps } from "@/interfaces/visualization.interface";
 
 // Column and row names along the edge of a board, so a step can point at a cell.
 const GridLabels = (props: GridLabelsProps) => (

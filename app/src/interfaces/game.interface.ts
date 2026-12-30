@@ -44,3 +44,32 @@ export interface GameContextValue {
   handleBetPlaced: (bet: BaseBet) => void;
   streak: number | null;
 }
+
+export interface GameShellProps {
+  showTabs?: boolean;
+}
+
+export interface GameGraphicProps {
+  gameId: string;
+}
+
+export interface GraphicBadgeProps {
+  label: string;
+}
+
+export interface GraphicCountProps {
+  value: number;
+}
+
+export interface BetPanelProps {
+  selectedOption: AlgorithmOption | null;
+}
+
+export interface StreakBadgeProps {
+  streak: number | null;
+}
+
+export interface GameProviderProps {
+  gameType: string;
+  roundId: string;
+}

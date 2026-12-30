@@ -1,7 +1,5 @@
-import type {
-  SortingAlgorithm,
-  SortingAlgorithmId,
-} from "@/interfaces/sorting.interface";
+import { COMB_SHRINK_FACTOR } from "@/configs/sorting.config";
+import type { SortingAlgorithm, SortingAlgorithmId } from "@/interfaces/sorting.interface";
 import { createFrameRecorder } from "@/utils/sorting.util";
 
 export const quickSort: SortingAlgorithm = (values) => {
@@ -133,8 +131,6 @@ export const doubleSelectionSort: SortingAlgorithm = (values) => {
 
   return recorder.getFrames();
 };
-
-const COMB_SHRINK_FACTOR = 1.3;
 
 // Bubble sort over a shrinking gap, so small values reach the front quickly.
 export const combSort: SortingAlgorithm = (values) => {

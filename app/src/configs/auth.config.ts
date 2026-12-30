@@ -1,0 +1,59 @@
+export const VERIFY_COPY = {
+  verifying: {
+    title: "Verifying your email...",
+    description: "Hang tight, this only takes a moment.",
+  },
+  success: {
+    title: "Email verified",
+    description: "You can proceed to log in",
+  },
+  failed: {
+    title: "This link isn't valid",
+    description: "It may have been copied incorrectly, or it was already used. Request a fresh link to continue.",
+  },
+};
+
+export const AUTH_PROVIDERS = [
+  { id: "github", label: "GitHub" },
+  { id: "google", label: "Google" },
+] as const;
+
+export const LOGIN_HEADER_LINK = { href: "/auth/register", label: "Sign up" };
+
+export const LOGIN_POINTS = [
+  "Pick up where your last round ended",
+  "Every game keeps its own win streak",
+  "A new round starts every 5 minutes",
+];
+
+export const REGISTER_HEADER_LINK = { href: "/auth/login", label: "Sign in" };
+
+export const REGISTER_POINTS = [
+  "No card, no real money",
+  "Sorting, search and maze races",
+  "A new round every 5 minutes",
+];
+
+export const SENDING_POINTS = [
+  "Keeps your credits and streak safe",
+  "Secure token",
+  "Takes less than a minute",
+];
+
+export const VERIFY_POINTS = [
+  "The link in your email does this automatically",
+  "Links expire after 1 hour",
+  "Each link can only be used once",
+];
+
+export const FORGOT_POINTS = [
+  "Your credits and streak stay as they are",
+  "Links expire after 1 hour",
+  "Each link can only be used once",
+];
+
+export const RESET_POINTS = [
+  "At least 8 characters",
+  "Links expire after 1 hour",
+  "Each link can only be used once",
+];
