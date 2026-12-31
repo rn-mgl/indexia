@@ -5,6 +5,7 @@ import SubmitButton from "@/components/form/SubmitButton";
 import { useForm } from "@/hooks/form.hook";
 import { useRouter } from "next/navigation";
 import React from "react";
+import { AUTH_ACTIONS, AUTH_API_PATH } from "@/configs/auth.config";
 import { getErrorMessage, requestApi } from "@/utils/api.util";
 import { notify } from "@/utils/toast.util";
 
@@ -17,7 +18,7 @@ const RegisterForm = () => {
     e.preventDefault();
 
     try {
-      await requestApi("/api/auth/register", "POST", values);
+      await requestApi(`${AUTH_API_PATH}?action=${AUTH_ACTIONS.register}`, "POST", values);
 
       router.push("/auth/sending");
     } catch (error) {

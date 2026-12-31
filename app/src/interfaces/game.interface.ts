@@ -12,6 +12,8 @@ export interface BetState {
   selectedAlgorithm: string;
   selectedStake: StakeAmount;
   betLocked: boolean;
+  // What the bet was paid. Null until the winner has been shown.
+  payout: number | null;
   isSelectionDisabled: boolean;
 }
 

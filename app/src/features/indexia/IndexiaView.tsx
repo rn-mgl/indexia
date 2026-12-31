@@ -6,6 +6,7 @@ import GameShell from "@/features/indexia/GameShell";
 import MazeShowdown from "@/features/indexia/MazeShowdown";
 import RouteShowdown from "@/features/indexia/RouteShowdown";
 import SearchShowdown from "@/features/indexia/SearchShowdown";
+import ShowdownMissing from "@/features/indexia/ShowdownMissing";
 import { ShowdownLoading } from "@/features/indexia/ShowdownStates";
 import SnakeShowdown from "@/features/indexia/SnakeShowdown";
 import SortShowdown from "@/features/indexia/SortShowdown";
@@ -34,7 +35,7 @@ const IndexiaView = () => {
       case "road_trip":
         return <RouteShowdown key={round.id} />;
       default:
-        return <ShowdownLoading />;
+        return round.id ? <ShowdownMissing /> : <ShowdownLoading />;
     }
   })();
 

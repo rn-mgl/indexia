@@ -1,6 +1,10 @@
 "use client";
 
 import Logo from "@/components/global/Logo";
+import Avatar from "@/components/user/Avatar";
+import { AUTH_ACTIONS, AUTH_API_PATH } from "@/configs/auth.config";
+import { PROFILE_PATH } from "@/configs/profile.config";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/hooks/user.hook";
 import { getErrorMessage, requestApi } from "@/utils/api.util";
@@ -8,11 +12,11 @@ import { notify } from "@/utils/toast.util";
 
 const Header = () => {
   const router = useRouter();
-  const { displayedCredits, isLoading } = useUser();
+  const { user, displayedCredits, isLoading } = useUser();
 
   const logout = async () => {
     try {
-      await requestApi("/api/auth/logout", "POST");
+      await requestApi(`${AUTH_API_PATH}/me?action=${AUTH_ACTIONS.session}`, "DELETE");
 
       router.push("/");
     } catch (error) {
@@ -26,9 +30,19 @@ const Header = () => {
       <div className="w-full flex flex-row items-center justify-between text-sm p-4 l-s:text-base gap-4">
         <Logo />
 
-        <button className="font-body text-text/50 text-xs" onClick={logout}>
-          Sign Out
-        </button>
+        <div className="flex flex-row items-center gap-4">
+          <Link
+            href={PROFILE_PATH}
+            aria-label="Your profile"
+            className="rounded-full border-2 border-text/20 transition-colors hover:border-primary"
+          >
+            <Avatar name={user?.name ?? ""} imageUrl={user?.image ?? null} size="sm" />
+          </Link>
+
+          <button className="font-body text-text/50 text-xs" onClick={logout}>
+            Sign Out
+          </button>
+        </div>
       </div>
       <div className="w-full flex flex-col items-start justify-between text-sm p-4 l-s:text-base gap-4">
         <div className="flex flex-row items-center justify-between gap-4 font-body l-s:text-sm">

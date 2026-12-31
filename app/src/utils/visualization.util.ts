@@ -16,7 +16,7 @@ export const fetchPreviews = async (): Promise<readonly VisualPreview[]> => {
 
 // Runs on the default values when no input is given.
 export const fetchRun = async (family: VisualFamily, algorithm: string, input?: unknown): Promise<VisualRun> => {
-  const run = await requestApi<Omit<VisualRun, "family">>(`/api/visualization/${family}/${algorithm}`, "POST", { input });
+  const run = await requestApi<Omit<VisualRun, "family">>("/api/visualization", "POST", { family, algorithm, input });
 
   return { ...run, family } as VisualRun;
 };

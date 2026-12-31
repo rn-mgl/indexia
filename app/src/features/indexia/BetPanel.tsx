@@ -6,9 +6,10 @@ import { STAKE_AMOUNTS } from "@/configs/bet.config";
 import { useGame } from "@/hooks/game.hook";
 import { useUser } from "@/hooks/user.hook";
 import type { BetPanelProps } from "@/interfaces/game.interface";
+import { formatNet } from "@/utils/activity.util";
 import { getErrorMessage } from "@/utils/api.util";
 import { fetchRoundBet, placeBet } from "@/utils/bet.util";
-import { formatRoundTime } from "@/utils/round.util";
+import { formatRoundTime, getRoundPath } from "@/utils/round.util";
 import { notify } from "@/utils/toast.util";
 
 const BetPanel = (props: BetPanelProps) => {
@@ -64,7 +65,10 @@ const BetPanel = (props: BetPanelProps) => {
 
   const details = [
     { label: "Stake", value: bet.selectedStake, color: "text-text" },
-    { label: "Odds", value: `${selectedOption?.multiplier}×`, color: "text-accent" },
+    // Odds change over time, so a paid round only shows what it really paid.
+    ...(bet.payout === null
+      ? [{ label: "Odds", value: `${selectedOption?.multiplier}×`, color: "text-accent" }]
+      : []),
   ];
 
   const betDetails = details.map((detail) => (
@@ -81,7 +85,7 @@ const BetPanel = (props: BetPanelProps) => {
       </div>
 
       {hasNewRound && (
-        <Link href={`/indexia/${round.game_type}/${game.latestRoundId}`} className="fade-in w-full text-center p-2.5 rounded-lg bg-secondary text-background font-body text-xs font-bold transition-transform duration-200 hover:-translate-y-0.5">
+        <Link href={getRoundPath(round.game_type, game.latestRoundId)} className="fade-in w-full text-center p-2.5 rounded-lg bg-secondary text-background font-body text-xs font-bold transition-transform duration-200 hover:-translate-y-0.5">
           New round started · Play latest
         </Link>
       )}
@@ -101,7 +105,7 @@ const BetPanel = (props: BetPanelProps) => {
             <p className="font-body text-sm text-text">{selectedOption.label}</p>
             <p className="font-body text-xs text-text/50">{selectedOption.description}</p>
           </div>
-          <p className="font-mono text-accent text-sm">{selectedOption.multiplier}×</p>
+          {bet.payout === null && <p className="font-mono text-accent text-sm">{selectedOption.multiplier}×</p>}
         </div>
       )}
 
@@ -115,8 +119,8 @@ const BetPanel = (props: BetPanelProps) => {
           {betDetails}
           <div className="w-full border border-text/20"></div>
           <div className="text-xs w-full flex flex-row items-start justify-between">
-            <p className="text-text/50 font-body font-medium">Potential win</p>
-            <p className="font-mono font-medium text-primary text-lg">+{Math.round(bet.selectedStake * selectedOption.multiplier)}</p>
+            <p className="text-text/50 font-body font-medium">{bet.payout === null ? "Potential win" : "Paid out"}</p>
+            <p className="font-mono font-medium text-primary text-lg">{formatNet(bet.payout ?? Math.round(bet.selectedStake * selectedOption.multiplier))}</p>
           </div>
         </div>
       )}

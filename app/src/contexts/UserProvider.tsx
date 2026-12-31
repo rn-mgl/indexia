@@ -2,14 +2,17 @@
 
 import React from "react";
 import { UserContext } from "@/contexts/UserContext";
+import type { BaseUser } from "@/interfaces/user.interface";
 import { fetchMe } from "@/utils/user.util";
 
 export const UserProvider = (props: React.PropsWithChildren) => {
+  const [user, setUser] = React.useState<BaseUser | null>(null);
   const [isLoading, setIsLoading] = React.useState(true);
   const [displayedCredits, setDisplayedCredits] = React.useState(0);
 
   const creditsRef = React.useRef(0);
   const rafRef = React.useRef(0);
+  const hasLoadedRef = React.useRef(false);
 
   const showCredits = React.useCallback((credits: number) => {
     creditsRef.current = credits;
@@ -47,18 +50,39 @@ export const UserProvider = (props: React.PropsWithChildren) => {
     [showCredits],
   );
 
+  // Rounds are paid while the player is elsewhere, which leaves old credits here.
+  const refreshUser = React.useCallback(async () => {
+    // The first load is still on its way and will be just as fresh.
+    if (!hasLoadedRef.current) return;
+
+    try {
+      const me = await fetchMe();
+
+      setUser(me);
+      animateCreditsTo(me.credits);
+    } catch (error) {
+      console.log(error);
+    }
+  }, [animateCreditsTo]);
+
   React.useEffect(() => {
     let ignore = false;
 
     const load = async () => {
       try {
-        const user = await fetchMe();
+        const me = await fetchMe();
 
-        if (!ignore) showCredits(user.credits);
+        if (ignore) return;
+
+        setUser(me);
+        showCredits(me.credits);
       } catch (error) {
         console.log(error);
       } finally {
-        if (!ignore) setIsLoading(false);
+        if (!ignore) {
+          hasLoadedRef.current = true;
+          setIsLoading(false);
+        }
       }
     };
 
@@ -71,7 +95,9 @@ export const UserProvider = (props: React.PropsWithChildren) => {
   }, [showCredits]);
 
   return (
-    <UserContext.Provider value={{ isLoading, adjustCredits, animateCreditsTo, displayedCredits }}>
+    <UserContext.Provider
+      value={{ user, updateUser: setUser, refreshUser, isLoading, adjustCredits, animateCreditsTo, displayedCredits }}
+    >
       {props.children}
     </UserContext.Provider>
   );

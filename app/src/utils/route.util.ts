@@ -1,5 +1,5 @@
 import { env } from "@/configs/env.config";
-import type { ApiResponse } from "@/interfaces/api.interface";
+import type { ApiResponse, IdentifierContext } from "@/interfaces/api.interface";
 import ApiError from "@/libs/api.lib";
 import { extractApiError } from "@/utils/api.util";
 import { NextResponse, type NextRequest } from "next/server";
@@ -29,19 +29,22 @@ export const errorResponse = (error: unknown) => {
   return NextResponse.json({ success: false, data: { message, status } }, { status });
 };
 
+export const unsupportedResponse = () => errorResponse(new ApiError("That request isn't supported.", 400));
+
 // Forwards a request to the backend with the user's session cookie.
 export const proxyRequest = async (req: NextRequest, path: string) => {
   try {
-    const body = req.method === "POST" ? await req.text() : "";
+    // Kept as bytes, because reading a picture as text would break it.
+    const body = req.method === "GET" ? null : await req.arrayBuffer();
 
     const response = await fetch(`${env.SERVER_URL}${path}${req.nextUrl.search}`, {
       method: req.method,
       cache: "no-store",
       headers: {
-        "Content-Type": "application/json",
+        "Content-Type": req.headers.get("content-type") ?? "application/json",
         cookie: req.headers.get("cookie") ?? "",
       },
-      body: body || undefined,
+      body: body?.byteLength ? body : undefined,
     });
 
     // A proxy in front of the backend answers with HTML while it is restarting.
@@ -59,4 +62,11 @@ export const proxyRequest = async (req: NextRequest, path: string) => {
   } catch (error) {
     return errorResponse(error);
   }
+};
+
+// Forwards a request about one item, such as "/round/:identifier".
+export const proxyIdentifier = async (req: NextRequest, resource: string, context: IdentifierContext) => {
+  const { identifier } = await context.params;
+
+  return proxyRequest(req, `${resource}/${encodeURIComponent(identifier)}`);
 };

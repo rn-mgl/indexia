@@ -6,8 +6,9 @@ import { GAMES } from "@/configs/game.config";
 import GameGraphic from "@/features/indexia/GameGraphic";
 import GameShell from "@/features/indexia/GameShell";
 import StreakBadge from "@/features/indexia/StreakBadge";
+import ApiError from "@/libs/api.lib";
 import { getErrorMessage } from "@/utils/api.util";
-import { fetchLatestRound, isRoundInCurrentWindow } from "@/utils/round.util";
+import { fetchLatestRound, getRoundPath, isRoundInCurrentWindow } from "@/utils/round.util";
 import { fetchStreak } from "@/utils/streak.util";
 
 const GameList = () => {
@@ -57,11 +58,11 @@ const GameList = () => {
       const latestRound = await fetchLatestRound(gameId);
 
       if (!isRoundInCurrentWindow(latestRound.created_at)) {
-        throw new Error("The current round has ended. Wait for the next one.");
+        throw new ApiError("The current round has ended. Wait for the next one.", 409);
       }
 
       startTransition(() => {
-        router.push(`/indexia/${gameId}/${latestRound.id}`);
+        router.push(getRoundPath(gameId, latestRound.id));
       });
     } catch (error) {
       const message = getErrorMessage(error, "Unable to enter game.");

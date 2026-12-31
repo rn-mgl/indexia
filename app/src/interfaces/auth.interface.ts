@@ -24,3 +24,19 @@ export interface EmailFormProps {
   buttonLabel: string;
   successMessage: string;
 }
+
+export interface AuthSuccess {
+  response: Response;
+}
+
+export interface AuthError {
+  code?: string;
+  message?: string;
+  status: number;
+}
+
+export interface AuthResult {
+  error: AuthError | null;
+}
+
+export type AuthCall = (onSuccess: (context: AuthSuccess) => void) => Promise<AuthResult>;

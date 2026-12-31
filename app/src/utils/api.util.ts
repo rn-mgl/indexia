@@ -1,4 +1,5 @@
-import type { ApiResponse } from "@/interfaces/api.interface";
+import { AUTH_API_PATH, LOGIN_PATH } from "@/configs/auth.config";
+import type { ApiMethod, ApiResponse } from "@/interfaces/api.interface";
 import ApiError from "@/libs/api.lib";
 
 export const extractApiError = (error: unknown) => {
@@ -24,25 +25,40 @@ export const extractApiError = (error: unknown) => {
   };
 };
 
+// Only our own errors are written for players. The browser's, such as "Failed to
+// fetch" while offline, are not.
 export const getErrorMessage = (error: unknown, fallback: string) =>
-  error instanceof Error ? error.message : fallback;
+  error instanceof ApiError ? error.message : fallback;
 
-// Browser requests to our own API routes. Unwraps the data or throws an ApiError.
+// A full page load, so nothing from the ended session stays in memory.
+export const goToLogin = () => window.location.assign(LOGIN_PATH);
+
+// Browser requests to our own API routes. Files are sent as they are, anything
+// else as JSON. Unwraps the data or throws an ApiError.
 export const requestApi = async <T>(
   path: string,
-  method: "GET" | "POST" = "GET",
+  method: ApiMethod = "GET",
   body?: unknown,
 ): Promise<T> => {
+  const isFile = body instanceof Blob;
+
   const response = await fetch(path, {
     method,
     cache: "no-store",
-    headers: { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: { "Content-Type": isFile ? body.type : "application/json" },
+    body: isFile || body === undefined ? body : JSON.stringify(body),
   });
 
-  const resolve: ApiResponse<T> = await response.json();
+  const resolve: ApiResponse<T> | null = await response.json().catch(() => null);
+
+  if (!resolve) {
+    throw new ApiError("Something went wrong. Refresh the page and try again.", response.status);
+  }
 
   if (!resolve.success) {
+    // On the auth routes a 401 can also mean a wrong password or a bad link.
+    if (resolve.data.status === 401 && !path.startsWith(AUTH_API_PATH)) goToLogin();
+
     throw new ApiError(resolve.data.message, resolve.data.status);
   }
 

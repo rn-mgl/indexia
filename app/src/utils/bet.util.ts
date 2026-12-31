@@ -6,7 +6,7 @@ export const placeBet = (payload: PlaceBetPayload) =>
 
 export const fetchRoundBet = async (roundId: string): Promise<BaseBet | null> => {
   const { bet } = await requestApi<{ bet: BaseBet | null }>(
-    `/api/bet?round_id=${encodeURIComponent(roundId)}`,
+    `/api/bet/${encodeURIComponent(roundId)}?lookup=round`,
   );
 
   return bet;

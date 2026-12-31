@@ -18,6 +18,7 @@ import { fetchRoundBet } from "@/utils/bet.util";
 import { judgeRound, settleRound } from "@/utils/judge.util";
 import { fetchLatestRound, fetchRoundById, getSecondsLeft } from "@/utils/round.util";
 import { fetchStreak } from "@/utils/streak.util";
+import { notify } from "@/utils/toast.util";
 
 // Holds one round. The layout gives it the round id as its key, so a new round
 // always starts with fresh state.
@@ -34,6 +35,7 @@ export const GameProvider = (
   const [betLocked, setBetLocked] = React.useState(false);
   const [selectedAlgorithm, setSelectedAlgorithm] = React.useState("");
   const [selectedStake, setSelectedStake] = React.useState<StakeAmount>(50);
+  const [payout, setPayout] = React.useState<number | null>(null);
   const [judgeState, setJudgeState] = React.useState(INITIAL_JUDGE_STATE);
   const [isSettling, setIsSettling] = React.useState(false);
   const [settleError, setSettleError] = React.useState("");
@@ -67,8 +69,9 @@ export const GameProvider = (
     setIsSettling(true);
 
     try {
-      const { user } = await settleRound(roundId);
+      const { user, bet } = await settleRound(roundId);
 
+      if (bet) setPayout(bet.payout);
       if (user) animateCreditsTo(user.credits);
 
       await loadStreak();
@@ -94,13 +97,33 @@ export const GameProvider = (
         // An updated streak would give a judged round away before its replay.
         if (!nextRound.results) loadStreak();
 
+      } catch (error) {
+        console.log(error);
+
+        if (ignore) return;
+
+        notify.error({
+          title: "Couldn't open that round",
+          message: getErrorMessage(error, "Please try again."),
+        });
+        router.replace("/indexia");
+        return;
+      }
+
+      // The round itself is still worth showing when only the bet fails.
+      try {
         const bet = await fetchRoundBet(roundId);
 
         if (bet && !ignore) handleBetPlaced(bet);
       } catch (error) {
         console.log(error);
 
-        if (!ignore) router.replace("/indexia");
+        if (ignore) return;
+
+        notify.error({
+          title: "Couldn't load your bet",
+          message: getErrorMessage(error, "Refresh the page to see it."),
+        });
       }
     };
 
@@ -174,7 +197,7 @@ export const GameProvider = (
     <GameContext.Provider
       value={{
         round: { ...round, secondsLeft, isRoundComplete },
-        bet: { selectedAlgorithm, selectedStake, betLocked, isSelectionDisabled },
+        bet: { selectedAlgorithm, selectedStake, betLocked, payout, isSelectionDisabled },
         latestRoundId,
         results,
         isJudging: needsJudging,

@@ -33,9 +33,11 @@ export const isRoundInCurrentWindow = (
   return currentWindowStart === roundWindowStart;
 };
 
+export const getRoundPath = (gameType: string, roundId: string) => `/indexia/${gameType}/${roundId}`;
+
 export const fetchLatestRound = async (gameType: string): Promise<BaseRound> => {
   const { round } = await requestApi<{ round: BaseRound }>(
-    `/api/round?game_type=${encodeURIComponent(gameType)}`,
+    `/api/round/${encodeURIComponent(gameType)}?lookup=latest`,
   );
 
   return round;

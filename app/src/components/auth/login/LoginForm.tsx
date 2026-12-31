@@ -2,7 +2,7 @@
 
 import Input from "@/components/form/Input";
 import SubmitButton from "@/components/form/SubmitButton";
-import { AUTH_PROVIDERS } from "@/configs/auth.config";
+import { AUTH_ACTIONS, AUTH_API_PATH, AUTH_PROVIDERS } from "@/configs/auth.config";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
@@ -21,7 +21,7 @@ const LoginForm = () => {
     e.preventDefault();
 
     try {
-      await requestApi("/api/auth/login", "POST", values);
+      await requestApi(`${AUTH_API_PATH}?action=${AUTH_ACTIONS.login}`, "POST", values);
 
       router.push("/indexia");
     } catch (error) {

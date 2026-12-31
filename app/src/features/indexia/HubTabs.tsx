@@ -9,7 +9,7 @@ const HubTabs = () => {
   const isVisualization = pathname.startsWith(VISUALIZATION_PATH);
 
   const tabs = [
-    { label: "Games", href: "/indexia", isActive: !isVisualization },
+    { label: "Games", href: "/indexia", isActive: pathname === "/indexia" },
     { label: "Visualization", href: VISUALIZATION_PATH, isActive: isVisualization },
   ];
 

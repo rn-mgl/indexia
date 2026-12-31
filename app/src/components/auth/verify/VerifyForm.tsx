@@ -4,7 +4,7 @@ import AuthHeading from "@/components/auth/AuthHeading";
 import PrimaryLink from "@/components/auth/PrimaryLink";
 import Link from "next/link";
 import React from "react";
-import { VERIFY_COPY } from "@/configs/auth.config";
+import { AUTH_ACTIONS, AUTH_API_PATH, VERIFY_COPY } from "@/configs/auth.config";
 import type { TokenFormProps } from "@/interfaces/auth.interface";
 import { getErrorMessage, requestApi } from "@/utils/api.util";
 import { notify } from "@/utils/toast.util";
@@ -19,7 +19,7 @@ const VerifyForm = (props: TokenFormProps) => {
 
     const verify = async () => {
       try {
-        await requestApi(`/api/auth/verify/${token}`, "POST");
+        await requestApi(`${AUTH_API_PATH}/${token}?action=${AUTH_ACTIONS.verify}`, "PATCH");
 
         setStatus("success");
       } catch (error) {

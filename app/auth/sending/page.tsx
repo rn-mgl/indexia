@@ -3,7 +3,7 @@ import Link from "next/link";
 import AuthHeading from "@/components/auth/AuthHeading";
 import AuthShell from "@/components/auth/AuthShell";
 import EmailForm from "@/components/auth/EmailForm";
-import { SENDING_POINTS } from "@/configs/auth.config";
+import { AUTH_ACTIONS, AUTH_API_PATH, SENDING_POINTS } from "@/configs/auth.config";
 
 export const metadata: Metadata = {
   title: "Verify Your Email",
@@ -21,7 +21,7 @@ const Sending = () => {
         description="We sent a verification link to you. Click it to activate your account. The link expires in 1 hour."
       />
       <EmailForm
-        path="/api/auth/sending"
+        path={`${AUTH_API_PATH}?action=${AUTH_ACTIONS.sending}`}
         buttonLabel="Send"
         successMessage="Check your inbox for the verification link."
       />

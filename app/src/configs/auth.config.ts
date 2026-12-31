@@ -57,3 +57,31 @@ export const RESET_POINTS = [
   "Links expire after 1 hour",
   "Each link can only be used once",
 ];
+
+// Clearer words for some of better-auth's errors. The rest are shown as they are.
+export const AUTH_ERROR_MESSAGES: Record<string, string> = {
+  INVALID_TOKEN: "This link isn't valid any more. Request a new one.",
+  TOKEN_EXPIRED: "This link has expired. Request a new one.",
+  INVALID_PASSWORD: "Your current password isn't right.",
+};
+
+export const LOGIN_PATH = "/auth/login";
+
+export const AUTH_API_PATH = "/api/auth";
+
+// What "?action=" can be on our auth routes.
+export const AUTH_ACTIONS = {
+  login: "login",
+  register: "register",
+  forgot: "forgot",
+  sending: "sending",
+  verify: "verify",
+  reset: "reset",
+  password: "password",
+  session: "session",
+} as const;
+
+export const PASSWORD_MISMATCH_TOAST = {
+  title: "Passwords don't match",
+  message: "Type the same new password in both fields.",
+};

@@ -5,6 +5,7 @@ import SubmitButton from "@/components/form/SubmitButton";
 import { useForm } from "@/hooks/form.hook";
 import { useRouter } from "next/navigation";
 import React from "react";
+import { AUTH_ACTIONS, AUTH_API_PATH, PASSWORD_MISMATCH_TOAST } from "@/configs/auth.config";
 import type { TokenFormProps } from "@/interfaces/auth.interface";
 import { getErrorMessage, requestApi } from "@/utils/api.util";
 import { notify } from "@/utils/toast.util";
@@ -18,15 +19,12 @@ const ResetForm = (props: TokenFormProps) => {
     e.preventDefault();
 
     if (values.password !== values.confirmation) {
-      notify.error({
-        title: "Passwords don't match",
-        message: "Type the same password in both fields.",
-      });
+      notify.error(PASSWORD_MISMATCH_TOAST);
       return;
     }
 
     try {
-      await requestApi(`/api/auth/reset/${props.token}`, "POST", { password: values.password });
+      await requestApi(`${AUTH_API_PATH}/${props.token}?action=${AUTH_ACTIONS.reset}`, "PATCH", { password: values.password });
 
       notify.success({
         title: "Password updated",
