@@ -1,3 +1,4 @@
+import BusyLabel from "@/components/form/BusyLabel";
 import type { FormActionsProps } from "@/interfaces/form.interface";
 
 const FormActions = (props: FormActionsProps) => (
@@ -14,9 +15,9 @@ const FormActions = (props: FormActionsProps) => (
     <button
       type="submit"
       disabled={props.isSaving || props.isDisabled}
-      className="w-full rounded-lg bg-primary px-4 py-2 font-body text-sm font-bold text-background transition-opacity disabled:opacity-50 t:w-auto"
+      className={`w-full rounded-lg bg-primary px-4 py-2 font-body text-sm font-bold text-background transition-opacity t:w-auto ${props.isSaving ? "opacity-80" : "disabled:opacity-50"}`}
     >
-      {props.isSaving ? "Saving..." : props.label}
+      <BusyLabel isBusy={props.isSaving} label={props.label} busyLabel="Saving" />
     </button>
   </div>
 );

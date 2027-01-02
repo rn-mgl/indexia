@@ -32,6 +32,7 @@ export const GameProvider = (
   const [round, setRound] = React.useState(INITIAL_ROUND);
   const [latestRoundId, setLatestRoundId] = React.useState(roundId);
   const [secondsLeft, setSecondsLeft] = React.useState(0);
+  const [isLocking, setIsLocking] = React.useState(false);
   const [betLocked, setBetLocked] = React.useState(false);
   const [selectedAlgorithm, setSelectedAlgorithm] = React.useState("");
   const [selectedStake, setSelectedStake] = React.useState<StakeAmount>(50);
@@ -42,7 +43,7 @@ export const GameProvider = (
   const [streak, setStreak] = React.useState<number | null>(null);
 
   const isRoundComplete = round.id !== "" && secondsLeft === 0;
-  const isSelectionDisabled = betLocked || isRoundComplete;
+  const isSelectionDisabled = betLocked || isLocking || isRoundComplete;
   const results = judgeState.results ?? round.results;
   const needsJudging = isRoundComplete && !results && judgeState.status !== "error";
 
@@ -197,7 +198,7 @@ export const GameProvider = (
     <GameContext.Provider
       value={{
         round: { ...round, secondsLeft, isRoundComplete },
-        bet: { selectedAlgorithm, selectedStake, betLocked, payout, isSelectionDisabled },
+        bet: { selectedAlgorithm, selectedStake, isLocking, betLocked, payout, isSelectionDisabled },
         latestRoundId,
         results,
         isJudging: needsJudging,
@@ -208,6 +209,7 @@ export const GameProvider = (
         settleError,
         handleSelect: setSelectedAlgorithm,
         handleSelectedStake: setSelectedStake,
+        handleLocking: setIsLocking,
         handleBetPlaced,
         streak,
       }}

@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
+import BusyLabel from "@/components/form/BusyLabel";
 import { STAKE_AMOUNTS } from "@/configs/bet.config";
 import { useGame } from "@/hooks/game.hook";
+import { useSubmit } from "@/hooks/submit.hook";
 import { useUser } from "@/hooks/user.hook";
 import type { BetPanelProps } from "@/interfaces/game.interface";
 import { formatNet } from "@/utils/activity.util";
@@ -16,39 +17,39 @@ const BetPanel = (props: BetPanelProps) => {
   const { selectedOption } = props;
   const game = useGame();
   const { adjustCredits, animateCreditsTo } = useUser();
+  const { submit } = useSubmit();
   const { round, bet } = game;
   const { isSelectionDisabled } = bet;
 
-  const [isLockingBet, setIsLockingBet] = React.useState(false);
-
   const hasNewRound = round.isRoundComplete && game.latestRoundId !== round.id;
-  const canLockBet = !isSelectionDisabled && !isLockingBet;
+  const canLockBet = !isSelectionDisabled;
 
-  const handleLockInBet = async () => {
-    if (!selectedOption || !canLockBet) return;
+  const handleLockInBet = () =>
+    submit(async () => {
+      if (!selectedOption || !canLockBet) return;
 
-    setIsLockingBet(true);
-    adjustCredits(-bet.selectedStake);
-    try {
-      const placed = await placeBet({ amount: bet.selectedStake, prediction: selectedOption.id, round_id: round.id });
-      game.handleBetPlaced(placed.bet);
-      animateCreditsTo(placed.user.credits);
-    } catch (error) {
-      console.log(error);
+      game.handleLocking(true);
+      adjustCredits(-bet.selectedStake);
+      try {
+        const placed = await placeBet({ amount: bet.selectedStake, prediction: selectedOption.id, round_id: round.id });
+        game.handleBetPlaced(placed.bet);
+        animateCreditsTo(placed.user.credits);
+      } catch (error) {
+        console.log(error);
 
-      // The bet may have gone through even though the reply never arrived.
-      const savedBet = await fetchRoundBet(round.id).catch(() => null);
-      if (savedBet) return game.handleBetPlaced(savedBet);
+        // The bet may have gone through even though the reply never arrived.
+        const savedBet = await fetchRoundBet(round.id).catch(() => null);
+        if (savedBet) return game.handleBetPlaced(savedBet);
 
-      adjustCredits(bet.selectedStake);
-      notify.error({
-        title: "Bet not placed",
-        message: getErrorMessage(error, "Unable to place your bet."),
-      });
-    } finally {
-      setIsLockingBet(false);
-    }
-  };
+        adjustCredits(bet.selectedStake);
+        notify.error({
+          title: "Bet not placed",
+          message: getErrorMessage(error, "Unable to place your bet."),
+        });
+      } finally {
+        game.handleLocking(false);
+      }
+    });
 
   const mappedStakes = STAKE_AMOUNTS.map((stake) => (
     <button
@@ -94,7 +95,7 @@ const BetPanel = (props: BetPanelProps) => {
         <div className="fade-in w-full p-2 rounded-md border border-danger/40 bg-danger/10 flex flex-col gap-2">
           <p className="font-body text-xs text-text/70">Bets could not be settled. {game.settleError}</p>
           <button type="button" onClick={game.handleSettleRound} disabled={game.isSettling} className="p-2 rounded-md bg-primary text-background font-body text-xs font-bold disabled:opacity-50">
-            {game.isSettling ? "Retrying..." : "Retry settlement"}
+            <BusyLabel isBusy={game.isSettling} label="Retry settlement" busyLabel="Retrying" />
           </button>
         </div>
       )}
@@ -131,9 +132,9 @@ const BetPanel = (props: BetPanelProps) => {
           onClick={handleLockInBet}
           disabled={!canLockBet}
           aria-live="polite"
-          className={`p-3 rounded-lg font-bold font-body text-xs transition-all duration-200 ${canLockBet ? "bg-primary text-background hover:bg-primary/90" : "bg-primary/10 text-text/30 cursor-default"}`}
+          className={`p-3 rounded-lg font-bold font-body text-xs transition-all duration-200 ${canLockBet ? "bg-primary text-background hover:bg-primary/90" : bet.isLocking ? "bg-primary/80 text-background" : "bg-primary/10 text-text/30 cursor-default"}`}
         >
-          {bet.betLocked ? "Bet Locked" : isLockingBet ? "Locking..." : "Lock In Bet"}
+          <BusyLabel isBusy={bet.isLocking} label={bet.betLocked ? "Bet Locked" : "Lock In Bet"} busyLabel="Locking in" />
         </button>
       )}
 

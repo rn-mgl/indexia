@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import BusyLabel from "@/components/form/BusyLabel";
 import { findAlgorithm, VISUAL_FAMILIES } from "@/configs/visualization.config";
 import GameShell from "@/features/indexia/GameShell";
 import StepPlayer from "@/features/visualization/StepPlayer";
@@ -95,7 +96,7 @@ const Visualization = (props: VisualizationProps) => {
               <div className="flex flex-col items-center gap-4 p-8">
                 <p role="alert" className="font-body text-sm text-text/70">{error}</p>
                 <button type="button" onClick={() => start()} disabled={isBusy} className="rounded-lg bg-primary p-2.5 font-body text-xs font-bold text-background disabled:opacity-50">
-                  Try again
+                  <BusyLabel isBusy={isBusy} label="Try again" busyLabel="Running" />
                 </button>
               </div>
             ) : (

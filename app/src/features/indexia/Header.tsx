@@ -1,29 +1,31 @@
 "use client";
 
 import Logo from "@/components/global/Logo";
+import BusyLabel from "@/components/form/BusyLabel";
 import Avatar from "@/components/user/Avatar";
 import { AUTH_ACTIONS, AUTH_API_PATH } from "@/configs/auth.config";
 import { PROFILE_PATH } from "@/configs/profile.config";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useSubmit } from "@/hooks/submit.hook";
 import { useUser } from "@/hooks/user.hook";
 import { getErrorMessage, requestApi } from "@/utils/api.util";
 import { notify } from "@/utils/toast.util";
 
 const Header = () => {
-  const router = useRouter();
+  const { isBusy, submit, leaveTo } = useSubmit();
   const { user, displayedCredits, isLoading } = useUser();
 
-  const logout = async () => {
-    try {
-      await requestApi(`${AUTH_API_PATH}/me?action=${AUTH_ACTIONS.session}`, "DELETE");
+  const logout = () =>
+    submit(async () => {
+      try {
+        await requestApi(`${AUTH_API_PATH}/me?action=${AUTH_ACTIONS.session}`, "DELETE");
 
-      router.push("/");
-    } catch (error) {
-      console.log(error);
-      notify.error({ title: "Couldn't sign out", message: getErrorMessage(error, "Please try again.") });
-    }
-  };
+        leaveTo("/");
+      } catch (error) {
+        console.log(error);
+        notify.error({ title: "Couldn't sign out", message: getErrorMessage(error, "Please try again.") });
+      }
+    });
 
   return (
     <div className="w-full flex flex-col">
@@ -39,8 +41,8 @@ const Header = () => {
             <Avatar name={user?.name ?? ""} imageUrl={user?.image ?? null} size="sm" />
           </Link>
 
-          <button className="font-body text-text/50 text-xs" onClick={logout}>
-            Sign Out
+          <button type="button" disabled={isBusy} className="font-body text-text/50 text-xs" onClick={logout}>
+            <BusyLabel isBusy={isBusy} label="Sign Out" busyLabel="Signing out" />
           </button>
         </div>
       </div>

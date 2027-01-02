@@ -13,5 +13,6 @@ const renderToast = (type: ToastCardProps["type"], options: ToastOptions) => {
 
 export const notify = {
   success: (options: ToastOptions) => renderToast("success", options),
+  info: (options: ToastOptions) => renderToast("info", options),
   error: (options: ToastOptions) => renderToast("error", options),
 };

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
+import WaveLoader from "@/components/global/WaveLoader";
 import { GAMES } from "@/configs/game.config";
 import GameGraphic from "@/features/indexia/GameGraphic";
 import GameShell from "@/features/indexia/GameShell";
@@ -99,8 +100,8 @@ const GameList = () => {
               role="status"
               className="fade-in absolute inset-0 flex items-center justify-center gap-2 bg-background/85 font-mono text-xs text-accent"
             >
-              <span className="h-3 w-3 rounded-full border-2 border-accent border-t-transparent animate-spin" />
-              Finding current round...
+              <WaveLoader size="sm" />
+              Finding current round
             </div>
           )}
         </div>

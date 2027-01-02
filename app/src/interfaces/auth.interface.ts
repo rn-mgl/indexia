@@ -1,3 +1,7 @@
+import type { AUTH_PROVIDERS } from "@/configs/auth.config";
+
+export type AuthProviderId = (typeof AUTH_PROVIDERS)[number]["id"];
+
 export interface PrimaryLinkProps {
   href: string;
   label: string;

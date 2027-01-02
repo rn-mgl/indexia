@@ -11,6 +11,7 @@ export interface RoundState extends BaseRound {
 export interface BetState {
   selectedAlgorithm: string;
   selectedStake: StakeAmount;
+  isLocking: boolean;
   betLocked: boolean;
   // What the bet was paid. Null until the winner has been shown.
   payout: number | null;
@@ -43,6 +44,7 @@ export interface GameContextValue {
   settleError: string;
   handleSelect: (algorithmId: string) => void;
   handleSelectedStake: (stake: StakeAmount) => void;
+  handleLocking: (isLocking: boolean) => void;
   handleBetPlaced: (bet: BaseBet) => void;
   streak: number | null;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import Form from "@/components/form/Form";
 import FormActions from "@/components/form/FormActions";
 import Input from "@/components/form/Input";
 import AvatarPicker from "@/components/user/AvatarPicker";
@@ -8,6 +8,7 @@ import { PROFILE_SAVED_TOAST } from "@/configs/profile.config";
 import { USER_NAME_MAX_LENGTH } from "@/configs/user.config";
 import { useAvatarDraft } from "@/hooks/avatar.hook";
 import { useForm } from "@/hooks/form.hook";
+import { useSubmit } from "@/hooks/submit.hook";
 import { useUser } from "@/hooks/user.hook";
 import type { ProfileFormProps } from "@/interfaces/profile.interface";
 import { getErrorMessage } from "@/utils/api.util";
@@ -22,7 +23,7 @@ const ProfileEditor = (props: ProfileFormProps) => {
   const { values, handleChange } = useForm({ name: user.name });
   const avatar = useAvatarDraft();
 
-  const [isSaving, setIsSaving] = React.useState(false);
+  const { isBusy, submit } = useSubmit();
 
   const name = values.name.trim();
   const isNameChanged = name !== user.name;
@@ -42,42 +43,38 @@ const ProfileEditor = (props: ProfileFormProps) => {
     }
   };
 
-  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (isSaving) return;
+  const handleSubmit = () =>
+    submit(async () => {
+      let isNameSaved = false;
 
-    setIsSaving(true);
-    let isNameSaved = false;
+      try {
+        // Each part is kept as soon as it is saved, so a retry only sends the rest.
+        if (isNameChanged) {
+          updateUser(await updateName(name));
+          isNameSaved = true;
+        }
 
-    try {
-      // Each part is kept as soon as it is saved, so a retry only sends the rest.
-      if (isNameChanged) {
-        updateUser(await updateName(name));
-        isNameSaved = true;
+        await saveAvatar();
+
+        notify.success(PROFILE_SAVED_TOAST);
+        onClose();
+      } catch (error) {
+        console.log(error);
+        notify.error({
+          title: isNameSaved ? "Your name was saved, but not your picture" : "Couldn't save your profile",
+          message: getErrorMessage(error, "Please try again."),
+        });
       }
-
-      await saveAvatar();
-
-      notify.success(PROFILE_SAVED_TOAST);
-      onClose();
-    } catch (error) {
-      console.log(error);
-      notify.error({
-        title: isNameSaved ? "Your name was saved, but not your picture" : "Couldn't save your profile",
-        message: getErrorMessage(error, "Please try again."),
-      });
-      setIsSaving(false);
-    }
-  };
+    });
 
   return (
-    <form onSubmit={handleSubmit} className="fade-in flex w-full flex-col gap-6">
+    <Form isBusy={isBusy} onSubmit={handleSubmit} className="fade-in flex w-full flex-col gap-6">
       <AvatarPicker
         name={name}
         savedUrl={user.image}
         draft={avatar.draft}
         isReading={avatar.isReading}
-        isDisabled={isSaving}
+        isDisabled={isBusy}
         onPick={avatar.pick}
         onRemove={avatar.remove}
         onReset={avatar.reset}
@@ -91,7 +88,6 @@ const ProfileEditor = (props: ProfileFormProps) => {
         type="text"
         value={values.name}
         required={true}
-        disabled={isSaving}
         maxLength={USER_NAME_MAX_LENGTH}
         autoComplete="name"
         onChange={handleChange}
@@ -99,11 +95,11 @@ const ProfileEditor = (props: ProfileFormProps) => {
 
       <FormActions
         label="Save changes"
-        isSaving={isSaving}
+        isSaving={isBusy}
         isDisabled={!hasChanges || !name || avatar.isReading}
         onCancel={onClose}
       />
-    </form>
+    </Form>
   );
 };
 

@@ -17,6 +17,9 @@ export interface InputProps {
 
 export interface SubmitButtonProps {
   label: string;
+  busyLabel: string;
+  isBusy: boolean;
+  isDisabled?: boolean;
 }
 
 export interface FormActionsProps {
@@ -24,4 +27,17 @@ export interface FormActionsProps {
   isSaving: boolean;
   isDisabled?: boolean;
   onCancel: () => void;
+}
+
+export interface FormProps {
+  isBusy: boolean;
+  className: string;
+  noValidate?: boolean;
+  onSubmit: () => void;
+}
+
+export interface BusyLabelProps {
+  isBusy: boolean;
+  label: string;
+  busyLabel: string;
 }

@@ -1,9 +1,10 @@
 "use client";
 
+import Form from "@/components/form/Form";
 import Input from "@/components/form/Input";
 import SubmitButton from "@/components/form/SubmitButton";
 import { useForm } from "@/hooks/form.hook";
-import React from "react";
+import { useSubmit } from "@/hooks/submit.hook";
 import type { EmailFormProps } from "@/interfaces/auth.interface";
 import { getErrorMessage, requestApi } from "@/utils/api.util";
 import { notify } from "@/utils/toast.util";
@@ -11,31 +12,28 @@ import { notify } from "@/utils/toast.util";
 // Asks for an email address and has the server send something to it.
 const EmailForm = (props: EmailFormProps) => {
   const { values, handleChange } = useForm({ email: "" });
+  const { isBusy, submit } = useSubmit();
 
-  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = () =>
+    submit(async () => {
+      try {
+        await requestApi(props.path, "POST", values);
 
-    try {
-      await requestApi(props.path, "POST", values);
-
-      notify.success({
-        title: "Email sent",
-        message: props.successMessage,
-      });
-    } catch (error) {
-      console.log(error);
-      notify.error({
-        title: "Couldn't send email",
-        message: getErrorMessage(error, "We couldn't send the email. Please try again."),
-      });
-    }
-  };
+        notify.success({
+          title: "Email sent",
+          message: props.successMessage,
+        });
+      } catch (error) {
+        console.log(error);
+        notify.error({
+          title: "Couldn't send email",
+          message: getErrorMessage(error, "We couldn't send the email. Please try again."),
+        });
+      }
+    });
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="flex flex-col items-start justify-center gap-4 w-full"
-    >
+    <Form isBusy={isBusy} onSubmit={handleSubmit} className="flex flex-col items-start justify-center gap-4 w-full">
       <Input
         label="Email"
         id="email"
@@ -47,8 +45,8 @@ const EmailForm = (props: EmailFormProps) => {
         onChange={handleChange}
       />
 
-      <SubmitButton label={props.buttonLabel} />
-    </form>
+      <SubmitButton label={props.buttonLabel} busyLabel="Sending" isBusy={isBusy} />
+    </Form>
   );
 };
 

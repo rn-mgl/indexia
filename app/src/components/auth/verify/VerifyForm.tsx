@@ -2,6 +2,7 @@
 
 import AuthHeading from "@/components/auth/AuthHeading";
 import PrimaryLink from "@/components/auth/PrimaryLink";
+import WaveLoader from "@/components/global/WaveLoader";
 import Link from "next/link";
 import React from "react";
 import { AUTH_ACTIONS, AUTH_API_PATH, VERIFY_COPY } from "@/configs/auth.config";
@@ -40,6 +41,12 @@ const VerifyForm = (props: TokenFormProps) => {
       <AuthHeading {...VERIFY_COPY[status]} />
 
       <div className="flex w-full flex-col items-center gap-4 font-body text-sm font-medium">
+        {status === "verifying" && (
+          <span className="text-primary">
+            <WaveLoader size="lg" />
+          </span>
+        )}
+
         {status === "failed" && (
           <>
             <PrimaryLink href="/auth/sending" label="Send me a new link" />

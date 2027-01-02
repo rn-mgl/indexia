@@ -4,6 +4,6 @@ export interface ToastOptions {
 }
 
 export interface ToastCardProps extends ToastOptions {
-  type: "success" | "error";
+  type: "success" | "info" | "error";
   durationMs: number;
 }

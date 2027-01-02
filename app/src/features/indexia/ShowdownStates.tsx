@@ -1,3 +1,4 @@
+import WaveLoader from "@/components/global/WaveLoader";
 import type { ShowdownErrorProps, ShowdownJudgingProps } from "@/interfaces/showdown.interface";
 
 export const ShowdownLoading = () => (
@@ -17,8 +18,10 @@ export const ShowdownLoading = () => (
 export const ShowdownJudging = (props: ShowdownJudgingProps) => (
   <div className="fade-in flex flex-col items-start justify-start gap-8 p-4 w-full h-auto">
     <div className="w-full rounded-xl border border-text/10 bg-surface flex flex-col items-center justify-center gap-3 p-8">
-      <span className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-      <p className="font-header text-text text-lg font-bold">Judging the competition...</p>
+      <span className="text-primary">
+        <WaveLoader size="lg" />
+      </span>
+      <p className="font-header text-text text-lg font-bold">Judging the competition</p>
       <p className="font-body text-sm text-text/50 text-center">{props.message}</p>
     </div>
   </div>

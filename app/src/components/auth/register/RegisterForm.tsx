@@ -1,10 +1,10 @@
 "use client";
 
+import Form from "@/components/form/Form";
 import Input from "@/components/form/Input";
 import SubmitButton from "@/components/form/SubmitButton";
 import { useForm } from "@/hooks/form.hook";
-import { useRouter } from "next/navigation";
-import React from "react";
+import { useSubmit } from "@/hooks/submit.hook";
 import { AUTH_ACTIONS, AUTH_API_PATH } from "@/configs/auth.config";
 import { getErrorMessage, requestApi } from "@/utils/api.util";
 import { notify } from "@/utils/toast.util";
@@ -12,29 +12,25 @@ import { notify } from "@/utils/toast.util";
 const RegisterForm = () => {
   const { values, handleChange } = useForm({ name: "", email: "", password: "" });
 
-  const router = useRouter();
+  const { isBusy, submit, leaveTo } = useSubmit();
 
-  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = () =>
+    submit(async () => {
+      try {
+        await requestApi(`${AUTH_API_PATH}?action=${AUTH_ACTIONS.register}`, "POST", values);
 
-    try {
-      await requestApi(`${AUTH_API_PATH}?action=${AUTH_ACTIONS.register}`, "POST", values);
-
-      router.push("/auth/sending");
-    } catch (error) {
-      console.log(error);
-      notify.error({
-        title: "Registration failed",
-        message: getErrorMessage(error, "We couldn't create your account. Please try again."),
-      });
-    }
-  };
+        leaveTo("/auth/sending");
+      } catch (error) {
+        console.log(error);
+        notify.error({
+          title: "Registration failed",
+          message: getErrorMessage(error, "We couldn't create your account. Please try again."),
+        });
+      }
+    });
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="flex flex-col items-start justify-center gap-4 w-full"
-    >
+    <Form isBusy={isBusy} onSubmit={handleSubmit} className="flex flex-col items-start justify-center gap-4 w-full">
       <Input
         label="Name"
         id="name"
@@ -68,8 +64,8 @@ const RegisterForm = () => {
         onChange={handleChange}
       />
 
-      <SubmitButton label="Create account" />
-    </form>
+      <SubmitButton label="Create account" busyLabel="Creating account" isBusy={isBusy} />
+    </Form>
   );
 };
 

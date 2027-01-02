@@ -1,3 +1,5 @@
+import type { ToastOptions } from "@/interfaces/toast.interface";
+
 export const VERIFY_COPY = {
   verifying: {
     title: "Verifying your email...",
@@ -85,3 +87,13 @@ export const PASSWORD_MISMATCH_TOAST = {
   title: "Passwords don't match",
   message: "Type the same new password in both fields.",
 };
+
+// What "?notice=" on the login page can say about how the player got there.
+export const LOGIN_NOTICES: Partial<Record<string, ToastOptions>> = {
+  ended: { title: "Your session ended", message: "Please sign in again to continue." },
+  required: { title: "Sign in to continue", message: "You're signed out, or your session has ended." },
+};
+
+export const SESSION_ENDED_PATH = `${LOGIN_PATH}?notice=ended`;
+
+export const SIGN_IN_REQUIRED_PATH = `${LOGIN_PATH}?notice=required`;
